@@ -10,6 +10,21 @@
 - On the card a profile is a directory `BASLUS-20147<crc>` with a profile record, four slots
   `0.SAV` to `3.SAV` of `0x7E400` bytes each, `List.ico`, `blart.dat` and `icon.sys`.
 
+- All of it goes through eleven library calls: `sceMcOpen`, `Close`, `Read`, `Write`, `Seek`, `Mkdir`, `Delete`, `GetDir`,
+  `GetInfo`, `Format` and `Sync`. Each is started and then waited for with `sceMcSync(0, 0, &result)`, after its own return
+  value was put in `result`. Names start with `/` or `./`. A file is only written after opening it with mode `0x202`, as a
+  whole: a slot is written, padded to its full size, and its record written again at the start.
+- `TargetCount`, `DescribeTarget` and `PrepTarget` ask `sceMcGetInfo` for the kind (2), the free kilobytes and whether the
+  card is formatted. Only port 0 is asked.
+- "Saving", "Creating profile" and "Recovering profile" stay for three seconds however fast the card is: the `lui` at
+  `0x00202FA0`, `0x0020A8B4` and `0x0020A2E0` holds the 3.0.
+
+- Writing a mission's save takes the PS2 about ten seconds: eight are the compressor's search for repeats (the loop from
+  `0x00108FB4` to `0x0010906C`), one the search for object identities (`GetKey__10CHashTableFPv`, called by `SavePointer`,
+  a table read from its start each time).
+- The date in a save's title is `sceCdReadClock` made local by `sceScfGetLocalTimefromRTC`, with the time zone and summer
+  time of the PS2's own settings; its one caller is at `0x001FEE80`.
+
 A slot is an outer record of `0x118` bytes (fields from `0x100`: profile CRC, unknown, data revision,
 unknown, payload size, unknown) and a BWJ stream.
 
@@ -17,6 +32,11 @@ unknown, payload size, unknown) and a BWJ stream.
 its top set bit to bit 15 is the split. Then, for each control word, sixteen words from its top bit
 down: 0 a literal, 1 a back reference of `token >> split` words back and `token & mask` words long; a
 zero token ends the stream. Seen with mode `0x07FF`: split 5.
+
+`CBWJCompressor` works in a buffer of `0x4000` bytes. When it is full and more comes, it packs up to one window (the mode, in
+words) before the end, moves the last window before the next word and what is left to the front, and fills up again. A repeat
+is the first of the longest in the window, does not reach past the word it is for, and is cut at the end of what is packed;
+one word is a literal. A stream made by these rules from a decoded save was the game's own, byte for byte.
 
 The decoded stream: level name (`0x20`), game time (float), handle bitmap (`0x2000`), game time again,
 then objects. An object header is 16 bytes; `0x7FEA419D` starts a top-level object and ends the list,
