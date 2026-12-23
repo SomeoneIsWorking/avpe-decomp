@@ -111,6 +111,8 @@ In the pause menu the pointer is the mission's `GAvPPointer`; the front end has 
   strips belongs to one panel.
 - **Intro.** A `GSkipLevelIntro` is registered for as long as the mission's intro runs. The HUD appears
   when a unit is selected or the pointer moves, and its credits cover the skip text.
+  The button registers 1.5 s into the mission; `bSuspend__9GObjectAI` is set for as long as the object lives (only its
+  constructor and destructor write it), and stops the units' own behaviour too.
 - **Status panel.** `GInGameStatMenu::Process` (`0x00281DD0`) shows what
   `GAvPPointer::GetOneSelectedGobject(0, 0)` returns, the first object under the pointer (`+0x214`), not
   the selection.
