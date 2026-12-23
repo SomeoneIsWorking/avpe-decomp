@@ -21,7 +21,8 @@
 | `+0x1C` | name, CRC |
 | `+0x70` | its `CRender` node |
 | `+0xF0` | resource drawn for it |
-| `+0x10C` | flags; hotkeys are attached only while `flags & 0x2010 == 0x10`, so a greyed item has none; `0x04` shown, `0x20` focused, `0x200` pressed |
+| `+0x10C` | flags; hotkeys are attached only while `flags & 0x2010 == 0x10`, so a greyed item has none; `0x04` shown, `0x10` selectable (decoration can be too), `0x20` focused, `0x40` the choice in force, `0x200` pressed, `0x2000` and `0x4000` greyed |
+| `+0x08`, `+0x10` | first child, next sibling |
 | `+0x110` | action, CRC; `+0x114` its target |
 | `+0x118` | hotkey, the CRC of an input name |
 | `+0x148` | label, C string (`GetText`, `0x00122410`) |
@@ -92,7 +93,13 @@ In the pause menu the pointer is the mission's `GAvPPointer`; the front end has 
 - **Orders.** `GCommandListMenu` holds `GCommandListButton`, `GGuardButton` (Follow) and
   `GWaypointMoveButton` (Waypoint). A button greys itself while its order does not apply.
   `ItemActivated` (`0x0027B3B0`) sets the mode the next click uses: waypoint `0x4`, patrol `0x8`.
-- **Dropship Uplink.** `GOrderingMenu` (vtable `0x0033C720`): Order, Clear, Select, Exit.
+  The d-pad between the stances is part of the panel's one picture.
+- **Dropship Uplink.** `GOrderingMenu` (vtable `0x0033C720`): rows are `GOrderingButton` and `GUpgradeButton`;
+  focus follows them, and `GOrderingSelectButton` buys the focused one. Order, Clear, Select, Exit are told
+  apart by action (`+0x110`), `GetCRC` of `OrderingSelectButton`, `OrderingClearButton`,
+  `OrderingExitButton`; Exit is on Circle. `GDropShipTimerButton` shows only while a dropship is on its way.
+- **Intro.** A `GSkipLevelIntro` is registered for as long as the mission's intro runs. The HUD appears
+  when a unit is selected or the pointer moves, and its credits cover the skip text.
 - **Status panel.** `GInGameStatMenu::Process` (`0x00281DD0`) shows what
   `GAvPPointer::GetOneSelectedGobject(0, 0)` returns, the first object under the pointer (`+0x214`), not
   the selection.

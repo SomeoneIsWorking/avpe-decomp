@@ -53,3 +53,10 @@ The slot is `ViewportData` (`0x002CEBD0`, `0x60` per window), written by `EndFra
 `1728, 1824`, **minus 8 in y** (the constant at `0x00178DCC`). `CalcScreenMatrix` does not have the 8, so
 everything is drawn 8 pixels above its culling rectangle. Window 2's slot carries the scissor table
 instead.
+
+## Where text is drawn
+
+`CzFont::Render` lays its letters out in framebuffer pixels from an origin. The origin is the vector `$a3`
+points to, multiplied as a row vector by the matrix of the current window (`WorkSpace + 0x8C0 +
+window * 0x210 + 0x140`); `x / w` and `y / w` are framebuffer pixels already, with no window centre to
+add. With `$a3` = 0 the origin is the corner.
