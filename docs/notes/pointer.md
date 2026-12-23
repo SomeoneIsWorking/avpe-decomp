@@ -58,6 +58,14 @@ descriptors at `0x002E17A8`). The four button handlers ignore their argument.
   take the place under the pointer; for a patrol add places to `GInGameMenu+0x330`, then `AddPatrol` and
   `WaypointSetDone`; for a route add places to `GInGameMenu+0x300`, then `CommandMove(ZArray*)`. The pointer's place in
   the world is at `+0x1A0`.
+- Any message reaches every selected unit through the pointer's `OnReceiveMessage`. `CCommandCancelMessage` (id `0x7D`,
+  handle 0, type 5) stops them: it clears the unit's target, guard, waypoints and move. The original has no button for it.
+- A squad answers an order after up to a second, one unit after another, and each unit aims at its own place around the goal.
+- `CPathFinder::GetPath` (`0x00129E70`) looks at the clock for every node, so most of a frame's own time is spent in it.
+  A `Command*` call made from outside must wait for the frame's end (`VSync`): one that cuts into a frame is lost about
+  once in fifteen times, for the whole squad.
+- The ground's height at a place: `GfsWorld::GetHeight(CVector&, viewport)`, the viewport being the halfword at
+  `GAvPCamera+0x220`.
 - Virtual `+0xB8` of the pointer selects nothing, `+0xFC` adds one unit by handle; `GInGameMenu::Refresh` then shows the
   menu that fits.
 - The context (`+0x1BC`) follows the pointer one frame later.
