@@ -91,3 +91,31 @@ keeps the matrices of its projection.
 clear the layer's depth and give it its colour. They are shapes in pixels, so they lie at window 7's far depth, behind
 everything drawn after them. `GOrdering3dDisplay` (the Uplink's 3D unit) cuts layer 6, so window 6, down to its panel, with
 a projection of the panel's own shape.
+
+## Layers and the model display
+
+`CRendAPI+0x80` points at the layers, `0x48` bytes each, their count at `+0x7C`: flags `+0x04` (`0x4` clears the colour,
+`0x8` the depth, `0x10` drawn), place `+0x08` as left, right, top, bottom from 0 to 1, a background colour `+0x20` drawn
+over what the layer already holds, an overlay colour `+0x34`. `BeginLayer` makes the window's viewport from the place each
+frame. A cleared layer takes `colour_931`, 0 to 255, shared by all layers; a quarter of it reaches the picture.
+
+`GOrdering3dDisplay` shows one model in layer 6. Its data give look-at `+0x244`, eye `+0x250`, spin rate `+0x25C`, view box
+`+0x260` in 640 x 480 (left, top, right, bottom); its constructor turns them into the layer's place, camera and projection.
+`Show(resource, still)` attaches the model. The place is at `+0x1C0`, the angles at `+0x4C`. `pThe` is the newest one; it
+restores the one before (`+0x240`) when it goes.
+
+Drawing goes through `CRender` nodes; a unit's and a menu item's is at `+0x70`:
+
+| node | what |
+|---|---|
+| `+0x08`, `+0x0C` | pointers to the place and the angles |
+| `+0x1C`, `+0x20` | the instance drawn, its resource (a unit has the resource at `+0xF0` too) |
+| `+0x28` | the light |
+| `+0x30` | the layer |
+| `+0x44` | flags; `0x8` draws it without looking whether it is in view |
+
+A `CRendDynamicSkeleton` holds the frame its matrices were built in at `+0x44` (`BuildMatrix`; whoever asks for an attachment
+point later in the frame reuses them) and its bones from `+0x60`: count `+0x04`, attachment points `+0x08` (place and name CRC,
+16 bytes each), children `+0x0C`, matrix `+0x10` (row vectors). Heads and weapons are attached to it and are no part of a
+unit's model; the head's point is named by `HeadAttachPoint`. `CRendStaticSkeleton` has its box's corners at `+0x1C` (largest)
+and `+0x28` (smallest), z up, the head left out.

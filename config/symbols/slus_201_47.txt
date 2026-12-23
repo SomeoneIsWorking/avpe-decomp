@@ -16790,6 +16790,7 @@ CProfile_SaveGame_exit = 0x00130374; // type:label
 CMeshWorkspace_GetMatrix_bounds = 0x00136318; // type:label
 CMeshWorkspace_GetMatrix_bounds_ret = 0x00136320; // type:label
 CRender_Display_render = 0x001370A4; // type:label
+CRender_Display_render_ret = 0x001370AC; // type:label
 CzFont_Render_letters = 0x0013949C; // type:label
 CShell_MainLoop_exit = 0x0016F8C8; // type:label
 CShell_ShellLoadLevel_load_ret = 0x0016FA4C; // type:label
