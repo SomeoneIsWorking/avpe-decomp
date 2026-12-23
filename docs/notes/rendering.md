@@ -60,3 +60,29 @@ instead.
 points to, multiplied as a row vector by the matrix of the current window (`WorkSpace + 0x8C0 +
 window * 0x210 + 0x140`); `x / w` and `y / w` are framebuffer pixels already, with no window centre to
 add. With `$a3` = 0 the origin is the corner.
+
+## Flat pictures
+
+Four ways lead to the screen, each with its own place for the horizontal scale:
+
+- Meshes: the window's slot, `slot[4].x` and `slot[5].x`.
+- Letters and billboards (`ProcessSprites`, `0x001897C0`): a packet with the window at `+0x10`, the transformed origin at
+  `+0x2C` (`0, 0, -1, 1` when there is none), the letter's place at `+0x3C` and from `+0x60` a box of int16 sixteenths
+  (left, top, width, height) in each `0x10` bytes. The packet is complete at `0x00189D64`. VU1 adds
+  `slot[5] - slot[4]`, the window's left edge.
+- Shapes placed in pixels (`SFXBegin` with `$a2` = 0): `SFXBuildState` (`0x001849E0`) sends them all through window 7, a
+  640 x 480 pixel projection, whatever the current window is; layer 7's meshes use that window too. `SFXEndPrim` (`0x00184DF0`) takes the vertices from
+  `WorkSpace + 0x2E6C`, `0x38` bytes each, their number at `WorkSpace + 0x3FEC`. VU1 drops what lies outside the window.
+- Window 2's slot holds eight scissors, one for each window: left, right, top, bottom as u16.
+
+Selection rings (`GSelect`, a `GMarkSelect`) are sprites in window 0 without an origin: `GfsWorld::World2Screen` gives
+their place in pixels. The mission cursor is such a sprite in window 3.
+
+`LoadCamera` and `LoadProjection` work out a window's matrices: world to clip space at `+0xC0`, its inverse at `+0x100`,
+world to pixels at `+0x140`; the projection is kept at `+0x40`. The camera is loaded into window 0 every frame. Window 6
+keeps the matrices of its projection.
+
+`CRendAPI::BeginLayer` (`0x00179220`) sets the window's viewport from the layer's rect every frame and draws the quads that
+clear the layer's depth and give it its colour. They are shapes in pixels, so they lie at window 7's far depth, behind
+everything drawn after them. `GOrdering3dDisplay` (the Uplink's 3D unit) cuts layer 6, so window 6, down to its panel, with
+a projection of the panel's own shape.
