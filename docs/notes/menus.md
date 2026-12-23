@@ -201,3 +201,8 @@ The Uplink's items only collect a choice; the purchase needs neither the menu no
 - `GPressKeyToContinueMenu` comes first, as the in-game HUD's current menu. It has one button and registers no navigation
   callbacks. Then `GMissionEndMenu` (Next Level, Replay, Load, Quit); Next Level leads to the next briefing.
 - The profile's record is written again at the end of a won mission.
+- `GMenu+0x268` is the item that takes the focus first (read at `0x00125400` in `GMenu::Input`); when it is 0 the first
+  selectable child does. `GMissionEndMenu` leaves it 0, so it starts on Load. Its Next Level is `+0x2C0`, Replay `+0x2C4`.
+- `FindSpecies__10CGameStatsFv` fills the species of the statistics' columns (`+0x34`, 4 words); a column with 0 is not
+  shown. Earned `+0x14`, spent `+0x24` (floats), created `+0x44`, killed `+0x54`.
+- `Process__23GEndGameSaveProfileMenuFv` skips the save when `bGame_Autosave_On__15GNewProfileMenu` is 0.
