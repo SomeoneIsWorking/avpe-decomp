@@ -27,7 +27,7 @@
 | `+0x118` | hotkey, the CRC of an input name |
 | `+0x148` | label, C string (`GetText`, `0x00122410`) |
 | `+0x1B4`, `+0x1C0` | place of the label and of the picture |
-| `+0x1D0` | the label's `CRender` node; `+0x23C` that of the focus frame, made when first focused |
+| `+0x1D0` | the label's `CRender` node; `+0x23C` a pointer to that of the focus frame, made when first focused |
 
 `AttachHotkeys` (`0x00120E60`) registers `FocusKeyActivate` (`0x00120F90`, press: focuses only) and
 `HotKeyActivate` (`0x00120F40`, virtual `+0xCC`, release: focuses, then activates through `+0xC8`).
@@ -162,7 +162,7 @@ The Uplink's items only collect a choice; the purchase needs neither the menu no
 
 - Everything on the HUD is an item under the menu at `GInGameMenu+0x27C` (first child `+0x08`, next sibling
   `+0x10`). `CRender::Display` (`0x00136FD0`) draws each linked node through `$t9` at `0x001370A4` with the node in
-  `$s0`; an item's nodes are `+0x70` (picture), `+0x1D0` (label) and `+0x23C` (focus frame).
+  `$s0`; an item's nodes are `+0x70` (picture), `+0x1D0` (label) and the one `+0x23C` points to (focus frame).
 - A unit menu has one item for the unit's own order: hotkey R1 released (`0x6A2E2A46`), action `SpecialButton`.
   The CRC of its name at item `+0x1C` tells which one: `MarineCommTech_SpecialButton` (the Uplink),
   `AlienQueen_SpecialButton`, `PredatorBasic_SpecialButton` (cloak) and so on, compared in
