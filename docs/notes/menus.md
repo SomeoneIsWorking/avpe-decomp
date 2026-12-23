@@ -114,6 +114,35 @@ In the pause menu the pointer is the mission's `GAvPPointer`; the front end has 
   `GAvPPointer::GetOneSelectedGobject(0, 0)` returns, the first object under the pointer (`+0x214`), not
   the selection.
 
+### Ordering reinforcements
+
+The Uplink's items only collect a choice; the purchase needs neither the menu nor a selection.
+
+- **Purchase.** `GMarineOrderingInterface::SendGoods(player, cost, supply, unit)` (`0x001E21B0`; player 1 is the human's)
+  reads up to seven class CRCs from `SelectedCRC` (`0x002E56C0`) and clears them. It does nothing when the cost is 0, the
+  credits are short or player `+0xF0` (byte) says a dropship is on its way. It fills player `+0xA0` (CRCs, count `+0xE8`),
+  `+0xEC` (their supply) and the landing place `+0xE4`: `FindClosestLandingZone` of the given Comm Tech. Without a unit it
+  takes the first selected one of the player's bases.
+- **Bases.** `ZArray<HGOBJECT>` at player `+0x3C0`, kept by `RegisterBase`: live Comm Techs, Queens or Skull Keepers.
+- **Rules** (`GOrderingButton::UpdateButton`, `WithinSupplyLimit`, `Order`): price within the credits left after the choice so
+  far; six units at most, a seventh place is for a button with `+0x274` set; unit count `+0x508`, supply under way
+  `+0xEC` and chosen supply within the cap `+0x50C`.
+- **What is on offer.** `GxTechTree` (`pThe`, `0x003682BC`) holds entries of 8 bytes from `+0x38`, ended by a CRC of 0: class
+  CRC, then bytes enabled `+4`, upgradable `+5`, upgraded `+6` and side `+7` (1 is the human player). The CRC is of the class
+  name, such as `GMarineMedic`.
+- **Prices.** `GetCost`, `GetSupply` and `GetUpgradeCost` (`0x001E23D0`, `0x001E2450`, `0x001E2410`) read them by class CRC from
+  the classes' default data.
+- **Names and texts.** A unit's `+0x288` is the `CEmbeddedFillData` (vtable `0x003306A0`) of the menu for it: class CRC `+0x04`,
+  name CRC `+0x08`, fields `+0x0C`. Fields are `{u32 name CRC; u16 size; u16 flags; value}` ended by a CRC of 0; children have
+  the CRC of the empty name (`0xFFFFFFFF`). A Comm Tech's menu leads through its `GShiftActionButton` (`pCommand`) to the
+  `GOrderingMenu`, whose `GOrderingButton`s hold `CreateId`, `pTipHeading`, `pTipText`, `pIconResource`, with the
+  `GUpgradeButton` inside holding the upgrade's own heading and text.
+- Class CRCs are compared as whole registers, so a caller must pass them sign-extended.
+- **Upgrade.** `GUpgradeButton::Upgrade` (`0x001E5530`) calls virtual `+0x118` on each of the player's units derived from the
+  class (virtual `+0x24`) unless its byte `+0x26D` or `+0x26A` is set, then `GxTechTree::Upgrade(crc, 1)`, then
+  `DecResources` with the price in `$f12`.
+- The player's units are linked from player `+0x4E4`: unit at node `+0x04`, next node at `+0x0C`.
+
 ### Drawing and reading the HUD
 
 - Everything on the HUD is an item under the menu at `GInGameMenu+0x27C` (first child `+0x08`, next sibling
