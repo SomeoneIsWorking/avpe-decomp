@@ -17,7 +17,6 @@ options:
 
   symbol_addrs_path:
     - config/symbols/slus_201_47.txt
-    - config/symbols/ours.txt
 
   gp_value: 0x36CB70
   find_file_boundaries: False

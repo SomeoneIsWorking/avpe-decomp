@@ -1,0 +1,11 @@
+// Field offsets of the game's structures, `Struct.field = 0xOFFSET;`. splat does not read this.
+
+// The object `WorkSpace`.
+struct VertexWorkSpace; // size:0x4130
+VertexWorkSpace.pCurrentWindow = 0x8A0; // size:0x4
+VertexWorkSpace.Windows = 0x8C0;
+
+// The object `theResolution_847`; the class name is ours.
+struct Resolution; // size:0x10
+Resolution.right = 0x8; // size:0x4
+Resolution.bottom = 0xC; // size:0x4

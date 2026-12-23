@@ -1,4 +1,4 @@
-# The image this decomp covers, pinned by hash; `symbol_constants.py` (x86port) reads this file too.
+# The image this decomp covers, pinned by hash; and what the symbol-constants tool reads.
 # `sections` are the parts of the ELF's one load segment, cut where its symbol table changes from
 # code to data. File offset = address - 0x00100000 + 0x80.
 
@@ -7,6 +7,7 @@ file = "SLUS_201.47"
 size = 4829548
 sha1 = "bab47f7b34fa8192cd53b8baca3efd7c41833aa0"
 symbols = "config/symbols/slus_201_47.txt"
+layouts = "config/layouts/slus_201_47.txt"
 sections = [
   { name = "text", start = 0x00100000, size = 0x1ceb00, execute = true },
   { name = "vu", start = 0x002ceb00, size = 0x2dd0, execute = false },

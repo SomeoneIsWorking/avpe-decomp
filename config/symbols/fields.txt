@@ -1,6 +1,0 @@
-// Fields of objects the ELF's symbol table names, `<object>_<field>`. Not read by splat.
-
-WorkSpace_pCurrentWindow = 0x003C6680;
-WorkSpace_Windows = 0x003C66A0;
-theResolution_right = 0x003C9FE8;
-theResolution_bottom = 0x003C9FEC;

@@ -11,7 +11,8 @@ tracked map is what the file gives and exits 1 when it is not; either way the fi
 - The linker's sizes and the marks it puts inside objects are left out.
 - Compiler-made literal names (`@123`) are left out; they carry no information.
 
-Names of our own, for addresses the table does not name, live in `config/symbols/ours.txt`, never here.
+Names of our own, for addresses the table does not name, follow the `Names of our own` line at the end of the map and are
+kept. Each must be in the image, at an address of its own, and a `type:label` on an instruction inside a function.
 """
 
 from __future__ import annotations
@@ -30,6 +31,8 @@ MAIN_SECTION = 4
 NOTYPE, OBJECT, FUNC = 0, 1, 2
 GLOBAL = 1
 LITERAL = re.compile(r"^@\d+$")
+OURS = "// Names of our own. tools/symtab.py keeps what follows."
+OUR_NAME = re.compile(r"^[A-Za-z_]\w* = 0x([0-9A-F]{8});( // type:label)?$", re.ASCII)
 BINDING_ORDER = {1: 0, 13: 1, 2: 2, 0: 3}  # global, Metrowerks' own, weak, local
 
 
@@ -78,8 +81,7 @@ def symbol_map(elf: bytes, sections: list[dict]) -> str:
         chosen.setdefault(symbol[0], symbol)
     uses = Counter(c_name(symbol[4]) for symbol in chosen.values())
     lines = [
-        "// Made by tools/symtab.py from the symbol table of SLUS_201.47. Do not edit;",
-        "// names of our own go in ours.txt.",
+        '// Made by tools/symtab.py from the symbol table of SLUS_201.47, down to "Names of our own".',
     ]
     for address, size, kind, _, name in sorted(chosen.values()):
         name = c_name(name)
@@ -88,6 +90,23 @@ def symbol_map(elf: bytes, sections: list[dict]) -> str:
         attributes = (["type:func"] if kind == FUNC else []) + ([f"size:0x{size:X}"] if size else [])
         lines.append(f"{name} = 0x{address:08X};" + (f" // {' '.join(attributes)}" if attributes else ""))
     return "\n".join(lines) + "\n"
+
+
+def check_ours(ours: str, elf: bytes, sections: list[dict]) -> None:
+    symbols = read_symbols(elf)
+    named = {symbol[0] for symbol in symbols}
+    for line in ours.splitlines():
+        if not line or line.startswith("//"):
+            continue
+        match = OUR_NAME.match(line)
+        if not match:
+            raise ValueError(f"not a name of ours: {line}")
+        address = int(match.group(1), 16)
+        if address in named or not any(s["start"] <= address < s["start"] + s["size"] for s in sections):
+            raise ValueError(f"already named by the file, or outside the image: {line}")
+        inside = any(kind == FUNC and start < address < start + size for start, size, kind, _, _ in symbols)
+        if match.group(2) and (address % 4 or not inside):
+            raise ValueError(f"not on an instruction inside a function: {line}")
 
 
 def main() -> int:
@@ -100,11 +119,20 @@ def main() -> int:
     if hashlib.sha1(elf).hexdigest() != image["sha1"]:
         print(f"{args.elf}: not the pinned {image['file']} (SHA-1 {image['sha1']})", file=sys.stderr)
         return 1
-    text = symbol_map(elf, image["sections"])
     path = ROOT / image["symbols"]
+    _, mark, ours = path.read_text().partition(OURS)
+    if not mark:
+        print(f"{path}: no line `{OURS}`", file=sys.stderr)
+        return 1
+    try:
+        check_ours(ours, elf, image["sections"])
+    except ValueError as error:
+        print(f"{path}: {error}", file=sys.stderr)
+        return 1
+    text = symbol_map(elf, image["sections"]) + "\n" + mark + ours
     if args.write:
         path.write_text(text)
-    elif not path.is_file() or path.read_text() != text:
+    elif path.read_text() != text:
         print(f"{path}: differs from the file's symbol table; run with --write", file=sys.stderr)
         return 1
     print(f"{path.name}: {text.count(' = ')} names, {text.count('type:func')} functions")

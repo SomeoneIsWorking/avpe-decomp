@@ -38,9 +38,12 @@ Output goes to `asm/`, `assets/` and `build/`, all gitignored. splat is pinned i
 ## Checks
 
 ```
-uv run --frozen python tools/symtab.py disc/SLUS_201.47    # the tracked map is what the file's symbol table gives
-uv run --frozen python tools/constants.py --check          # format, duplicates, sections, labels inside functions
+uv run --frozen python tools/symtab.py disc/SLUS_201.47    # the map is what the file gives; our names are sound
+python <symbol-constants>/symbol_constants.py --images config/images.toml --namespace check --output build/constants
 ```
+
+[symbol-constants](https://github.com/SomeoneIsWorking/symbol-constants) turns the maps into the port's C++ constants and
+refuses a malformed one.
 
 ## Layout
 
@@ -48,10 +51,8 @@ uv run --frozen python tools/constants.py --check          # format, duplicates,
 |---|---|
 | `config/slus_201_47.yaml` | the splat config |
 | `config/images.toml` | the executable's hash and sections |
-| `config/symbols/slus_201_47.txt` | the symbol map, splat `symbol_addrs` format, made by `tools/symtab.py` |
-| `config/symbols/ours.txt` | names of our own for places inside functions |
-| `config/symbols/fields.txt` | names of our own for fields of named objects; splat does not read it |
-| `tools/constants.py` | the map as a C++ header, for the port's build |
+| `config/symbols/slus_201_47.txt` | the symbol map, splat `symbol_addrs` format: made by `tools/symtab.py`, our own names at its end |
+| `config/layouts/slus_201_47.txt` | structures and their field offsets |
 | `docs/notes/` | how the game works, by subject |
 | `docs/re-frontier.md` | the ordered RE evidence chain (`re_frontier.py` from re-harness) |
 | `docs/prior-art.md` | other work on this game, licences and what we take |
