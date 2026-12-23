@@ -193,3 +193,11 @@ The Uplink's items only collect a choice; the purchase needs neither the menu no
   2 stand ground, 3 no attack).
 - `tGameTime` stays 0 until the briefing is over.
 - 2D windows are drawn 8 framebuffer pixels above their coordinates, the pointer and the minimap included.
+
+### The end of a mission
+
+- `AvPGameStats` (`0x003D6570`): `+0x04` is set when the mission is won, `+0x08` is the time it ended.
+  `Input_CheatWin__9GAvPWorldFP10CInputData` sets both.
+- `GPressKeyToContinueMenu` comes first, as the in-game HUD's current menu. It has one button and registers no navigation
+  callbacks. Then `GMissionEndMenu` (Next Level, Replay, Load, Quit); Next Level leads to the next briefing.
+- The profile's record is written again at the end of a won mission.
