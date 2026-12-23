@@ -16,7 +16,13 @@ for its screen rectangle ([rendering.md](rendering.md)).
 
 ## Text
 
-`CzFont::Render` (`0x001390E0`). In `TheFont` (`0x519EE0DF`) the bytes `0xA9` to `0xB4` are Square,
+`CzFont::Render` (`0x001390E0`). It lays the letters out on its stack and hands
+them to `ProcessSprites` (`0x001897C0`) in one call, `0x001394C4`: `0x18` bytes each from `$sp+0x50` to `$t9`, with
+`u16` glyph, `u16` flags, `float` x and y. A glyph record (`font+0x20`, then `0x10 + 16 * glyph`) starts with the
+picture's x, y, width and height in 1/16 pixel. `font+0x04` is the width of a space, `+0x08` the gap added to every
+letter, `+0x10` the line height; `font+0x24` maps a byte to its glyph, `0xFF` for none. Bytes 7, 8 and 11 followed by
+three digits set x forward, x back and y, byte 10 starts a line.
+ In `TheFont` (`0x519EE0DF`) the bytes `0xA9` to `0xB4` are Square,
 Circle, Triangle, Cross, R1, R2, L1, L2 and the d-pad directions. In `TitleFont` `0xAC` is the
 registered sign, so a byte means a button only together with its font.
 

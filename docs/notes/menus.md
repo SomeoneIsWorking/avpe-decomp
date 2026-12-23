@@ -21,10 +21,12 @@
 | `+0x1C` | name, CRC |
 | `+0x70` | its `CRender` node |
 | `+0xF0` | resource drawn for it |
-| `+0x10C` | flags; hotkeys are attached only while `flags & 0x2010 == 0x10`, so a greyed item has none |
+| `+0x10C` | flags; hotkeys are attached only while `flags & 0x2010 == 0x10`, so a greyed item has none; `0x04` shown, `0x20` focused, `0x200` pressed |
 | `+0x110` | action, CRC; `+0x114` its target |
 | `+0x118` | hotkey, the CRC of an input name |
 | `+0x148` | label, C string (`GetText`, `0x00122410`) |
+| `+0x1B4`, `+0x1C0` | place of the label and of the picture |
+| `+0x1D0` | the label's `CRender` node; `+0x23C` that of the focus frame, made when first focused |
 
 `AttachHotkeys` (`0x00120E60`) registers `FocusKeyActivate` (`0x00120F90`, press: focuses only) and
 `HotKeyActivate` (`0x00120F40`, virtual `+0xCC`, release: focuses, then activates through `+0xC8`).
