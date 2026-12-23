@@ -92,7 +92,15 @@ In the pause menu the pointer is the mission's `GAvPPointer`; the front end has 
   (`0x0027D1B0`) goes back. The order menu replaces the unit menu, whose items lose their hotkeys.
 - **Orders.** `GCommandListMenu` holds `GCommandListButton`, `GGuardButton` (Follow) and
   `GWaypointMoveButton` (Waypoint). A button greys itself while its order does not apply.
-  `ItemActivated` (`0x0027B3B0`) sets the mode the next click uses: waypoint `0x4`, patrol `0x8`.
+  `ItemActivated` (`0x0027B3B0`) only collects: it adds a point under the pointer to a list in `GInGameMenu`
+  (`+0x300` waypoints, `+0x318` gather, `+0x330` patrol) and sets the card's `+0x298` to `0x4`, `0x2` or
+  `0x8`. The card's destructor (`0x0027B000`) sends the order, so nothing moves until R2 is released.
+- **Context order.** The unit menus (`GMarineUI`, `GAlienUI`, `GPredatorUI`) hold one context item per kind of
+  order, array at `+0x280`, count `+0x28C`. `GAvPPointer::Process` puts the index for what is under the pointer
+  at pointer `+0x1BC` (2 is move, 6 no order) from the units' virtual `GetDwimIndex`; `GAvPMenu::Process`
+  enables that one. `GAvPMenu::ItemActivated` then calls the pointer's `CommandAttack`, `CommandPickUp`,
+  `CommandEnter` and so on by the item's action. The order card sets `bNoCursorChangeAllowMode`
+  (`0x00368854`), which freezes the index and the cursor.
   The d-pad between the stances is part of the panel's one picture.
 - **Dropship Uplink.** `GOrderingMenu` (vtable `0x0033C720`): rows are `GOrderingButton` and `GUpgradeButton`;
   focus follows them, and `GOrderingSelectButton` buys the focused one. Order, Clear, Select, Exit are told
