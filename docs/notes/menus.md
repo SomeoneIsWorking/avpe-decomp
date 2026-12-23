@@ -73,7 +73,8 @@ In the pause menu the pointer is the mission's `GAvPPointer`; the front end has 
   `+0x27C`; the shell then returns to the title.
 - **Intro.** `GSkipLevelIntro` (vtable `0x00349B80`) is a button whose hotkey ends the intro; its
   `Process` then removes it.
-- **Pause.** `GPauseHandler` (singleton `0x00367AD4`, vtable `0x00342220`) opens the pause menu.
+- **Pause.** `GPauseHandler` (singleton `0x00367AD4`, vtable `0x00342220`) opens the pause menu: `Input_Pause` (`0x001FC5C0`)
+  reads nothing from its input, and does nothing while a shoulder button is held, the ordering menu is up or the mission is over.
 
 ## Mission HUD
 
@@ -145,6 +146,10 @@ The Uplink's items only collect a choice; the purchase needs neither the menu no
 - **Predators** use the same `GOrderingMenu`, opened by a selected Shrine (`GSkullKeeper`). Three buttons without a heading hold a
   `GUpgradeVisionModeButton` with its own `Cost`; its `Upgrade` (`0x001E58A0`) marks the tree, then calls
   `CalcVisionModeRadii` on the player's units whose `+0xA08` is set. Player species `+0x114`: 1 Aliens, 2 Marines, 4 Predators.
+- **Aliens** use the same `GOrderingMenu`, opened by a selected Queen, for upgrades only: `ItemActivated` ignores the order
+  buttons when the player's species is 1, and no button is limited by supply. `GAlienUpgradeMenu`, `GTechTreeButton`,
+  `GNewUnitButton` and `GUpgradeUnitButton` are never made in the missions seen; player `+0x1D4` (20 of them) stays empty.
+  The Facehugger's `p3dResource` is a `CRendPS2Mesh`; the Egg's skeleton has an inverted bounding box.
 - The player's units are linked from player `+0x4E4`: unit at node `+0x04`, next node at `+0x0C`.
 
 ### Drawing and reading the HUD
@@ -156,6 +161,24 @@ The Uplink's items only collect a choice; the purchase needs neither the menu no
   The CRC of its name at item `+0x1C` tells which one: `MarineCommTech_SpecialButton` (the Uplink),
   `AlienQueen_SpecialButton`, `PredatorBasic_SpecialButton` (cloak) and so on, compared in
   `GMarineUI`, `GAlienUI` and `GPredatorUI::ItemActivated`. A selection without one common order has no such item.
+- **Second special order.** While L1 is held (`GShiftButton`, vtable `0x0035B5A0`: press `0x00284780`, release `0x00284760`)
+  `GInGameMenu+0x290` is set and the special item gives another order:
+
+  | item | plain | with L1 |
+  |---|---|---|
+  | `MarineLoader` | drop the item | leave the loader |
+  | `AlienWorker` (Drone) | build a hive node (message `0x6C`), or drop what it carries | drop |
+  | `AlienPraetorian` | become a Queen when there is none (`GetQueenExist`), else a Carrier | a Ravager |
+  | `AlienQueen` | the ordering menu | grow or leave the egg sack (message `0x5D`, Queen `+0xD6C`) |
+  | `AlienEgg` | hatch | become a Praetorian's egg, for the egg's `+0xD44` |
+  | `AlienCarrier` | recall the facehuggers | eject them |
+  | `PredatorBasic`, `PredatorHydra`, `PredatorEnder` | cloak; frenzy | heal |
+
+  Prices are the `Cost` in the default data of `GHiveNode`, `GEggSack`, `GQueen`, `GAlienCarrier` and `GAlienRavager`.
+- **Default data.** `ClassTypeDatabase` (`0x00366FBC`) points to a `ZArray` of class entries ended by 0: class CRC first,
+  the default fields at `+0x18`, laid out as those of a `CEmbeddedFillData`.
+- **Player profile.** `CPlayerProfile` (`pThe`, `0x003680A8`): `+0x00` is a bit for each mission that may be chosen. The pause
+  menu's `pCheatPattern` sets `+0x04` to 7, which shows its cheats.
 - `GStatSubMenu`'s own label is the shown unit's name.
 - The human player's `GPlayerManager` is `GAvPWorld+0x78`: dropship start time `+0xF4` (0 when none), species `+0x114`,
   credits `+0x190` (float), the four control groups' `ZArray<HGOBJECT>` at `+0x2E4` (stride 0x10), unit count
