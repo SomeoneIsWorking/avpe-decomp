@@ -78,6 +78,10 @@ descriptors at `0x002E17A8`). The four button handlers ignore their argument.
   pointer's input type to 1, or 2 when `bGamePadMouse` (`0x003676F4`) is set.
 - `Input_GPRotate` (`0x001AF240`) and `Input_GPZoom` (`0x001AF480`) work on the minimap's camera
   pointer unless `+0x238` says otherwise (`MoveCamPointerPos`), or turn the camera (`Gyrate`).
+  So the pad has no zoom of the view. `Gyrate(zoom, pitch, turn, at once)` is the developers' own: it keeps the pitch
+  within 0.5 to 1.1 and the distance within 10 to 45 (only with bit `0x40` of the input mode).
+- It looks at `+0x10C` ("LookAt") from there plus `+0x13C` ("Offset"); both are read each frame. A Marine mission has the
+  offset (0, 21.4, 26.7), a distance of 34.
 - `Move(CVector)` (`0x001AF660`) jumps to a place in the world.
 - `bMoveRotationMode` (`0x00368850`) makes a move turn the formation instead.
 
