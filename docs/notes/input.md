@@ -36,7 +36,9 @@ words, the function at `+0x14`).
 `0x001147CC`: `$a0` the owner, `$a1` the `CInputData` at device `+0xAC`, `$a2` the `CInputDef`, `$t9`
 the descriptor. The delay slot stores the current value into the buffer and `__ptmf_scall` makes the
 call. Nothing is dispatched on a frame in which no registered input fires, which in an idle mission
-is most frames. `CInputData` begins with `float x, y`.
+is most frames. `CInputData` begins with `float x, y`. `+0xA8` is the index of the entry being
+walked and is only reset at the next `Process`; after the walk the inputs already used this frame
+(`+0x6C`) are cleared by a call that returns to `0x00114804`.
 
 `Register` takes a handle, so an object without one (a `GScrollingTextDisplay` in a menu) cannot own
 a callback. A callback may run for a while: menus load files and play sounds, which sleep the thread
