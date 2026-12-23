@@ -74,7 +74,7 @@ In the pause menu the pointer is the mission's `GAvPPointer`; the front end has 
 - **Intro.** `GSkipLevelIntro` (vtable `0x00349B80`) is a button whose hotkey ends the intro; its
   `Process` then removes it.
 - **Pause.** `GPauseHandler` (singleton `0x00367AD4`, vtable `0x00342220`) opens the pause menu: `Input_Pause` (`0x001FC5C0`)
-  reads nothing from its input, and does nothing while a shoulder button is held, the ordering menu is up or the mission is over.
+  reads nothing from its input, and does nothing while L1 or L2 is held, the order card is up or the mission is over.
 
 ## Mission HUD
 
