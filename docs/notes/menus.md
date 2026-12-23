@@ -185,7 +185,10 @@ The Uplink's items only collect a choice; the purchase needs neither the menu no
   the default fields at `+0x18`, laid out as those of a `CEmbeddedFillData`.
 - **Player profile.** `CPlayerProfile` (`pThe`, `0x003680A8`): `+0x00` is a bit for each mission that may be chosen. The pause
   menu's `pCheatPattern` sets `+0x04` to 7, which shows its cheats.
-- `GStatSubMenu`'s own label is the shown unit's name.
+- `GStatSubMenu`'s own label is the name of the unit under the pointer, else of the selected one. The name itself is the
+  string at `GAvPObject+0x300`; an adult Alien with `IsCysticallyEnhanced` (float `+0x54C` above 0) has another at `+0xD5C`.
+- Besides health a panel shows energy or credits as amount and most (floats): `GPredator` `+0xD34` and `+0xD30`,
+  `GSkullKeeper` (the Shrine) `+0xD5C` and `+0xD58`, `GAtmosProcessor` `+0xD68` and `+0xD6C`.
 - The human player's `GPlayerManager` is `GAvPWorld+0x78`: dropship start time `+0xF4` (0 when none), species `+0x114`,
   credits `+0x190` (float), the four control groups' `ZArray<HGOBJECT>` at `+0x2E4` (stride 0x10), unit count
   `+0x508` and cap `+0x50C`. The dropship lands `GDropShipTimerButton+0x24C` seconds after it started.
