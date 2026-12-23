@@ -38,6 +38,9 @@ The stream of a submesh (mesh `+0x4C`, record `+0x10`):
 +4+off DMAtag RET | NOP | UNPACK V4-16     per vertex: (x, y, z, u) (nx, ny, nz, v), int16
 ```
 
+The vertices are triangle strips. The lowest bit of `u` says that the vertex ends a triangle: two in a row without it
+start a new strip, a single one only leaves a triangle out.
+
 The programs are in `SpriteMeshDMA` (`0x002CEB00`), sent every frame: `UNPACK` of 64 quadwords to
 address 0, `BASE 0x58`, `OFFSET 0x100`, and six `MPG` for micro `0x000` to `0x4FF` and `0x7F0`. Code
 starts at `0x002CEF50`; `_$code_mesh` is micro `0x06F`, `_$comp_verts` `0x180`.
@@ -65,7 +68,9 @@ add. With `$a3` = 0 the origin is the corner.
 
 Four ways lead to the screen, each with its own place for the horizontal scale:
 
-- Meshes: the window's slot, `slot[4].x` and `slot[5].x`.
+- Meshes: the window's slot, `slot[4].x` and `slot[5].x`, for the whole frame; or for one mesh its matrix, which
+  `PS2ProcessVerts` copies to `sp + 0x160` first (done at `0x001887D0`) and puts in the packet from there. VU1 multiplies it
+  by the window's own matrix. Every flat mesh of the menus seen so far is in window 7, whose units are pixels.
 - Letters and billboards (`ProcessSprites`, `0x001897C0`): a packet with the window at `+0x10`, the transformed origin at
   `+0x2C` (`0, 0, -1, 1` when there is none), the letter's place at `+0x3C` and from `+0x60` a box of int16 sixteenths
   (left, top, width, height) in each `0x10` bytes. The packet is complete at `0x00189D64`. VU1 adds

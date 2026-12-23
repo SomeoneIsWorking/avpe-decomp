@@ -106,6 +106,8 @@ In the pause menu the pointer is the mission's `GAvPPointer`; the front end has 
   focus follows them, and `GOrderingSelectButton` buys the focused one. Order, Clear, Select, Exit are told
   apart by action (`+0x110`), `GetCRC` of `OrderingSelectButton`, `OrderingClearButton`,
   `OrderingExitButton`; Exit is on Circle. `GDropShipTimerButton` shows only while a dropship is on its way.
+  The frames of all its panels are one mesh, the menu's own picture, in pixels of the 640 x 448 screen; each of its
+  strips belongs to one panel.
 - **Intro.** A `GSkipLevelIntro` is registered for as long as the mission's intro runs. The HUD appears
   when a unit is selected or the pointer moves, and its credits cover the skip text.
 - **Status panel.** `GInGameStatMenu::Process` (`0x00281DD0`) shows what
