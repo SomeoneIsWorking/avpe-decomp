@@ -33,7 +33,7 @@ The front end's camera does the same in its constructor (`GMenuCamera`), as does
 The stream of a submesh (mesh `+0x4C`, record `+0x10`):
 
 ```text
-+0x00  u16 count, u16 count, u16 packet offset (from +4), u16 0
++0x00  u16 count, u16 count of one VU1 batch, u16 packet offset (from +4), u16 next block (from +6, 0 for none)
 +0x08  float scale x, y, z                 the box's max corner
 +4+off DMAtag RET | NOP | UNPACK V4-16     per vertex: (x, y, z, u) (nx, ny, nz, v), int16
 ```
