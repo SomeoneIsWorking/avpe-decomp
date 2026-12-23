@@ -73,6 +73,10 @@ In the pause menu the pointer is the mission's `GAvPPointer`; the front end has 
   `+0x27C`; the shell then returns to the title.
 - **Intro.** `GSkipLevelIntro` (vtable `0x00349B80`) is a button whose hotkey ends the intro; its
   `Process` then removes it.
+- **New profile.** `GNewProfileMenu::Display` counts up "Extinction %d" in the global `ProfileName__15GNewProfileMenu`
+  (`0x80` bytes) until no profile has the name, and sets it as the menu's own text; `ItemActivated` creates whatever is there,
+  or shows "Profile already exists!". `SetText` needs `Redraw` to be seen. `GLoadProfileMenu` and the save menus have code for
+  a Delete button, and the front end's data its menus, but no menu on the disc has the button.
 - **Pause.** `GPauseHandler` (singleton `0x00367AD4`, vtable `0x00342220`) opens the pause menu: `Input_Pause` (`0x001FC5C0`)
   reads nothing from its input, and does nothing while L1 or L2 is held, the order card is up or the mission is over.
 
