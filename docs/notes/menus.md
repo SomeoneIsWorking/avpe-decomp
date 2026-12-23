@@ -129,7 +129,8 @@ The Uplink's items only collect a choice; the purchase needs neither the menu no
   `+0xEC` and chosen supply within the cap `+0x50C`.
 - **What is on offer.** `GxTechTree` (`pThe`, `0x003682BC`) holds entries of 8 bytes from `+0x38`, ended by a CRC of 0: class
   CRC, then bytes enabled `+4`, upgradable `+5`, upgraded `+6` and side `+7` (1 is the human player). The CRC is of the class
-  name, such as `GMarineMedic`.
+  name, such as `GMarineMedic`, or a vision mode's (`VISTYPE_Infrared`, `_Electric`, `_PredTech`). `IsEnabled` is true for
+  what the tree does not hold, so a menu's button without an entry (the Predators' Shrine and PredGun) is always on sale.
 - **Prices.** `GetCost`, `GetSupply` and `GetUpgradeCost` (`0x001E23D0`, `0x001E2450`, `0x001E2410`) read them by class CRC from
   the classes' default data.
 - **Names and texts.** A unit's `+0x288` is the `CEmbeddedFillData` (vtable `0x003306A0`) of the menu for it: class CRC `+0x04`,
@@ -141,6 +142,9 @@ The Uplink's items only collect a choice; the purchase needs neither the menu no
 - **Upgrade.** `GUpgradeButton::Upgrade` (`0x001E5530`) calls virtual `+0x118` on each of the player's units derived from the
   class (virtual `+0x24`) unless its byte `+0x26D` or `+0x26A` is set, then `GxTechTree::Upgrade(crc, 1)`, then
   `DecResources` with the price in `$f12`.
+- **Predators** use the same `GOrderingMenu`, opened by a selected Shrine (`GSkullKeeper`). Three buttons without a heading hold a
+  `GUpgradeVisionModeButton` with its own `Cost`; its `Upgrade` (`0x001E58A0`) marks the tree, then calls
+  `CalcVisionModeRadii` on the player's units whose `+0xA08` is set. Player species `+0x114`: 1 Aliens, 2 Marines, 4 Predators.
 - The player's units are linked from player `+0x4E4`: unit at node `+0x04`, next node at `+0x0C`.
 
 ### Drawing and reading the HUD
