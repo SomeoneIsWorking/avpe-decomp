@@ -54,6 +54,14 @@ descriptors at `0x002E17A8`). The four button handlers ignore their argument.
 - `GSelectMenuButton::HotKeyActivate` (`0x0027CAA0`) is the pad's Cross: selection through
   `SelectChanging`.
 
+- The order card's place orders, without the card: `CommandAttackMove(NowhereVector)` and `CommandMove(NowhereVector)`
+  take the place under the pointer; for a patrol add places to `GInGameMenu+0x330`, then `AddPatrol` and
+  `WaypointSetDone`; for a route add places to `GInGameMenu+0x300`, then `CommandMove(ZArray*)`. The pointer's place in
+  the world is at `+0x1A0`.
+- Virtual `+0xB8` of the pointer selects nothing, `+0xFC` adds one unit by handle; `GInGameMenu::Refresh` then shows the
+  menu that fits.
+- The context (`+0x1BC`) follows the pointer one frame later.
+
 ## Camera and minimap
 
 `GAvPCamera` (singleton `0x003676F0`, constructor `0x001ADED0`):
@@ -67,3 +75,7 @@ descriptors at `0x002E17A8`). The four button handlers ignore their argument.
 
 `GMiniMap` (`0x00367F40`, its menu `0x00367F44`) keeps its cursor at `+0xBC0` and the camera pointer
 at `+0x250`. `GMiniMap::GoToBattleEvent` jumps to the last fight.
+
+`GMiniMap::SetUpCorners` (`0x00215420`) runs every frame. It reads the map's rectangle from its button (`0x00367F44`): two
+pairs of corners as integers, small at `+0x248` and enlarged at `+0x258`, blended by the map's `+0x564`. The map keeps its
+own shape in the middle of that rectangle, and the fog of war gets the same corners.

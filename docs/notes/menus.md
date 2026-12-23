@@ -111,3 +111,21 @@ In the pause menu the pointer is the mission's `GAvPPointer`; the front end has 
 - **Status panel.** `GInGameStatMenu::Process` (`0x00281DD0`) shows what
   `GAvPPointer::GetOneSelectedGobject(0, 0)` returns, the first object under the pointer (`+0x214`), not
   the selection.
+
+### Drawing and reading the HUD
+
+- Everything on the HUD is an item under the menu at `GInGameMenu+0x27C` (first child `+0x08`, next sibling
+  `+0x10`). `CRender::Display` (`0x00136FD0`) draws each linked node through `$t9` at `0x001370A4` with the node in
+  `$s0`; an item's nodes are `+0x70` (picture), `+0x1D0` (label) and `+0x23C` (focus frame).
+- A unit menu has one item for the unit's own order: hotkey R1 released (`0x6A2E2A46`), action `SpecialButton`.
+  The CRC of its name at item `+0x1C` tells which one: `MarineCommTech_SpecialButton` (the Uplink),
+  `AlienQueen_SpecialButton`, `PredatorBasic_SpecialButton` (cloak) and so on, compared in
+  `GMarineUI`, `GAlienUI` and `GPredatorUI::ItemActivated`. A selection without one common order has no such item.
+- `GStatSubMenu`'s own label is the shown unit's name.
+- The human player's `GPlayerManager` is `GAvPWorld+0x78`: dropship start time `+0xF4` (0 when none), species `+0x114`,
+  credits `+0x190` (float), the four control groups' `ZArray<HGOBJECT>` at `+0x2E4` (stride 0x10), unit count
+  `+0x508` and cap `+0x50C`. The dropship lands `GDropShipTimerButton+0x24C` seconds after it started.
+- A unit's health is at `+0xFC`, the maximum at `+0x100`, its stance at `+0x468` (0 aggressive, 1 defensive,
+  2 stand ground, 3 no attack).
+- `tGameTime` stays 0 until the briefing is over.
+- 2D windows are drawn 8 framebuffer pixels above their coordinates, the pointer and the minimap included.
