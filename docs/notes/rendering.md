@@ -15,6 +15,12 @@ matrices from `+0xC0` and `+0x140`.
 `CRendAPI::EndFrame` (`0x00178B00`) ends the frame; the community 60 fps patch flips the branch at
 `0x00179110` in it (not studied).
 
+The briefing: `GMissionGoalsScreen`'s constructor (`0x00204E60`) loads `M01\logo.tbd` or another mission's with
+`LoadSplashScreen`, which draws the picture once, as a sprite in window 4 as wide as the frame and black on its right half,
+before `pThe__17GMissionGoalsMenu` is set. The text page is window 5 (its rectangle from `+0x24C`). The loading sign is one
+sprite, redrawn alone. Nothing wipes the screen again but the page's ground and, over the loading sign, the exit button's black
+mesh. The exit button's "press" line is a sprite for each letter.
+
 The world is drawn in windows 0 and 6: `GAvPCamera::SetNewViewport` (`0x001AE240`) gives both the viewport and
 `CMatrix::Perspective(fov, aspect, near, far)` (`0x001801D0`) with the aspect `0x3FAAAAA8` (4:3), near 2 and far 75.
 The front end's camera does the same in its constructor (`GMenuCamera`), as does the Uplink's model display
@@ -73,7 +79,7 @@ Four ways lead to the screen, each with its own place for the horizontal scale:
   by the window's own matrix. Every flat mesh of the menus seen so far is in window 7, whose units are pixels.
 - Letters and billboards (`ProcessSprites`, `0x001897C0`): a packet with the window at `+0x10`, the transformed origin at
   `+0x2C` (`0, 0, -1, 1` when there is none), the letter's place at `+0x3C` and from `+0x60` a box of int16 sixteenths
-  (left, top, width, height) in each `0x10` bytes. The packet is complete at `0x00189D64`. VU1 adds
+  (left, top, right, bottom) in each `0x10` bytes. The packet is complete at `0x00189D64`. VU1 adds
   `slot[5] - slot[4]`, the window's left edge.
 - Shapes placed in pixels (`SFXBegin` with `$a2` = 0): `SFXBuildState` (`0x001849E0`) sends them all through window 7, a
   640 x 480 pixel projection, whatever the current window is; layer 7's meshes use that window too. `SFXEndPrim` (`0x00184DF0`) takes the vertices from
