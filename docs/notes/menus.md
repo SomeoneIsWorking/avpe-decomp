@@ -1,0 +1,96 @@
+# Menus and HUD
+
+## GMenu
+
+- There is no pointer to "the open menu": it is the owner of the registered
+  `GMenu::InputUp/Down/Left/Right/InputAnalog/InputActivate` callbacks (`0x00124C10`, `0x00124C00`,
+  `0x00124BF0`, `0x00124BE0`, `0x00125230`, `0x00124BD0`). `GMenu::Input` (`0x00125330`) takes Up 0,
+  Down 1, Left 2, Right 3, Activate 4. The focused item's handle is at `+0x26C`.
+- `GMenu::Cancel(menu, item)` (`0x00124C20`, virtual `+0xFC`) hides the menu and, only when given an
+  item, tells the parent (`+0xD8`) to show itself. Called without one, the parent stays blank.
+- `GMenu::ItemActivated` (`0x00124EF0`) reads the item's action; `LoadMenu` loads another menu
+  through `GMenu::Load`, `QuitGame` is the only call of `CShell::Quit` (`0x0016F8D0`).
+- An idle front-end menu returns to the title after its `AttractDelay` (about 30 s), restarted by
+  every change of focus.
+
+## GMenuItem
+
+| field | what |
+|---|---|
+| `+0x0C` | parent, which `Activate` reports to |
+| `+0x1C` | name, CRC |
+| `+0x70` | its `CRender` node |
+| `+0xF0` | resource drawn for it |
+| `+0x10C` | flags; hotkeys are attached only while `flags & 0x2010 == 0x10`, so a greyed item has none |
+| `+0x110` | action, CRC; `+0x114` its target |
+| `+0x118` | hotkey, the CRC of an input name |
+| `+0x148` | label, C string (`GetText`, `0x00122410`) |
+
+`AttachHotkeys` (`0x00120E60`) registers `FocusKeyActivate` (`0x00120F90`, press: focuses only) and
+`HotKeyActivate` (`0x00120F40`, virtual `+0xCC`, release: focuses, then activates through `+0xC8`).
+`Focus` is `0x00120B70`. These ignore their `CInputData`.
+
+`GMenuListBox::Add` (`0x00122060`, `0x00122160`) makes all its items from one template and copies the
+action, so items of a list share `+0x110`; tell them apart by name or label. The pause menu is
+`Pause_Resume`, `Pause_Save`, `Pause_Load`, `Pause_Bestiary`, `Pause_Option`, `Pause_Restart` and one
+more; all but the first have the action `LoadMenu`, and Quit is inside one of them.
+
+Back is an item too: the one whose hotkey is `FrontEndBack` (`0xC5AA0E7F`) or `MenuTriangle_Release`
+(`0x2E16A928`). Its `ItemActivated` closes the menu, undoes what must be undone and shows the parent.
+Confirm is `FrontEndSelect` (`0x39504A77`).
+
+## Pointer in menus
+
+`GfsPointer::MenuCheck` (`0x0012E490`) focuses what `GetMenuItem` (`0x0012E8C0`) finds in
+`CRender::SelectedList` (`0x003B40B0`, end `0x0036706C`), the screen rectangles drawn this frame that
+belong to a `GMenuItem`. `Input_Action` (`0x0012EBB0`) activates the item at pointer `+0x1AC`.
+In the pause menu the pointer is the mission's `GAvPPointer`; the front end has a `GMenuPointer`
+(constructor `0x00206540`). Rows of the save list are not `GMenuItem` rectangles and take no focus.
+
+## Particular menus
+
+- **Title.** `GPressStartMenu` (vtable `0x00342A50`), `ItemActivated` (`0x00209F30`) loads the profile
+  menu, `GProfileMenu` (vtable `0x00343750`, `Create` `0x002075F0`). During the attract demo a
+  `GAttractExit` (vtable `0x00343AF0`) owns the input: `Input` (`0x00206A60`) and `InputAnalog`
+  (`0x002069E0`) ask the shell for the next level, the title. So Cross in the demo leads to the title
+  and a second Cross to the profiles.
+- **Audio.** `GAudioOptionsMenu` (vtable `0x00341D20`, constructor `0x001FD560`) plays the slider values
+  as they change (`Process`, `0x00203C50`). Only `AudioBackButton` in `ItemActivated` (`0x001FD640`)
+  puts the old volumes back; closing the menu any other way leaves them, and the next visit copies them
+  into the profile.
+- **Sliders.** `GSliderControl` (vtable `0x00341E20`) registers `InputDown` (`0x001FD400`) and `InputUp`
+  (`0x001FD420`) for itself while focused (`Focus`, `0x001FD2C0`). The step is scaled by the pause
+  frame time.
+- **Mission goals.** `GMissionGoalsMenu` (singleton `0x00367C04`, vtable `0x00342570`) is modal inside the
+  level load: `LoadHackCallback` polls the input device itself and the constructor of
+  `GExitMissionGoalsButton` (vtable `0x00342370`, name `0xCBC4D4CF`) spins at `0x002052C8` until the
+  item is activated.
+- **Load error.** `GLevelLoadErrorMenu` (vtable `0x00342B50`) unregisters every callback, registers
+  `FrontEndSelect` to `Input_Exit` (`0x00209E50`) and spins in its constructor until that clears
+  `+0x27C`; the shell then returns to the title.
+- **Intro.** `GSkipLevelIntro` (vtable `0x00349B80`) is a button whose hotkey ends the intro; its
+  `Process` then removes it.
+- **Pause.** `GPauseHandler` (singleton `0x00367AD4`, vtable `0x00342220`) opens the pause menu.
+
+## Mission HUD
+
+`GInGameMenu` (`0x003687FC`) shows one menu at a time (`+0x27C`), chosen for the selection.
+
+- **Unit menu** (`GMarineUI` and its Alien and Predator peers, over `GAvPMenu`): d-pad up, right, down,
+  left are groups 1 to 4 (`Left_{Top,Right,Bottom,Left}ClusterButton_Release`), Triangle the last event,
+  Square the base (`JumpToBase`), Cross select, R1 the unit's special. A group recalled twice quickly
+  centres the camera. For Marines the special opens the Dropship Uplink (one Comm Tech selected), drops
+  the Synthetic's item, sets up the Atmospheric Processor, fires a Demo Kit, or leaves the Loader.
+- **L2** is `GGroupingButton` (vtable `0x0035B6A0`): `FocusKeyActivate` (`0x00284840`) and
+  `HotKeyActivate` (`0x00284820`) set and clear `GInGameMenu+0x291`; while set a group key stores the
+  selection.
+- **R2** is `GToggleMenuButton` (vtable `0x0035B3A0`): press (`0x0027D1F0`) sets `GInGameMenu+0x293` and
+  switches to the order menu at item `+0x114`, unless the pointer is selecting or L1 is held; release
+  (`0x0027D1B0`) goes back. The order menu replaces the unit menu, whose items lose their hotkeys.
+- **Orders.** `GCommandListMenu` holds `GCommandListButton`, `GGuardButton` (Follow) and
+  `GWaypointMoveButton` (Waypoint). A button greys itself while its order does not apply.
+  `ItemActivated` (`0x0027B3B0`) sets the mode the next click uses: waypoint `0x4`, patrol `0x8`.
+- **Dropship Uplink.** `GOrderingMenu` (vtable `0x0033C720`): Order, Clear, Select, Exit.
+- **Status panel.** `GInGameStatMenu::Process` (`0x00281DD0`) shows what
+  `GAvPPointer::GetOneSelectedGobject(0, 0)` returns, the first object under the pointer (`+0x214`), not
+  the selection.

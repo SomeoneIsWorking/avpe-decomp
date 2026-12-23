@@ -1,0 +1,69 @@
+# Pointer, selection and camera
+
+`GfsPointer` is the engine's cursor; `GAvPPointer` (singleton `0x00367720`) is the one in missions,
+with a class per species. The code was written with a mouse in mind: there are press and release
+handlers for two buttons, an absolute mode and edge scrolling.
+
+## Input types
+
+`GAvPPointer::SetInputType` (`0x001B18E0`) stores the type at `+0x224`:
+
+- 0 and 2: relative. `Input_UpdatePosition` (`0x001B51A0`, base `0x0012E9F0`) adds the input to the
+  position, clips it to the screen, hit-tests menus (`MenuCheck`, twice: once in each class) and
+  calls `CheckBorderPan` (`0x001B4740`), which moves the camera while the pointer is in the outer
+  eighth of the screen.
+- 1: absolute. `GfsPointer::Input_UpdatePositionAbsolute` (`0x0012EAB0`) takes pixels, ignores a
+  point outside `CRenderer::GetResolution` (`0x00137B30`, a rectangle of floats). It never scrolls.
+
+`SetSelectorMethod` (`0x0012DA50`) is the base class's own relative/absolute switch. The camera sets
+the input type too, whenever it is moved with the pad.
+
+`GAvPPointer::RegisterInput` (`0x001B4F90`) registers `PointerUpdatePosition`,
+`PointerMouseButton1Activate`/`DeActivate` and the same for button 2 (names from `0x002E1810`,
+descriptors at `0x002E17A8`). The four button handlers ignore their argument.
+
+## Selection
+
+- Press 1 (`Input_PressMouse1`, `0x001B52C0`) calls `SelectChanging(true)` (`0x001B26A0`).
+  `ResetPointer` sets the grow flag `+0x1B8` and, in type 1, takes the camera's inputs away until
+  the release.
+- While the flag is set `UpdateGrowBox` (`0x001B44B0`), the last call of `GAvPPointer::Process`
+  (`0x001B1AA0`), widens the box around the press point every frame: corners `+0x188` (min) and
+  `+0x194` (max), drawn as a disk (`+0x10C`) once 25 pixels wide. In types 0 and 2 the pointer
+  position is written into `+0x194`, so the box follows the cursor instead.
+- Release 1 (`Input_ReleaseMouse1`, `0x001B52D0`) calls `SelectChanging(false)`: the box is clipped
+  and virtual `+0x100` selects. `GfsPointer::Select` (`0x0012DC30`) takes everything whose screen
+  bounds overlap the box; a box of 15 pixels or less takes the one nearest its centre. The second
+  argument of `SelectChanging` keeps the old selection and toggles a clicked unit. Then
+  `GInGameMenu::Refresh` (`0x00279670`) shows the menu that fits.
+- A release within 0.5 s of the last one calls `DoubleClickSelectChanging` (`0x001B2790`): every
+  unit on screen of the first selected unit's UI class.
+- The selection is the `ZArray<GMarkSelect*,32>` at `+0x1B0`; a mark holds its unit at `+0xA8`.
+  `MakeSquad` (`0x001B1F50`) turns it into a squad object.
+
+## Orders
+
+- `Input_ReleaseMouse2` (`0x001B5310`) calls `CommandMove` (`0x001B3A50`): message `0x60039`, type 5,
+  sent by `Move` (`0x001B3C50`) to the unit or the squad. `GUnit::SendCommand` keeps the accepted
+  message at unit `+0x460`.
+- The pad's context order is Circle. While units are selected the game registers one button for what
+  is under the pointer: `GDwimMenuButton` (vtable `0x0035B9A0`: attack, pick up, enter; attack is
+  message `0x60030`) or, over ground, `GMoveDwimMenuButton` (vtable `0x0035B8A0`). Press runs its focus
+  key, release its hotkey: `GMenuItem` `0x00120F90` and `0x00120F40`, for the move button `0x0027C530`
+  and `0x0027C3A0`, which turn the formation while held.
+- `GSelectMenuButton::HotKeyActivate` (`0x0027CAA0`) is the pad's Cross: selection through
+  `SelectChanging`.
+
+## Camera and minimap
+
+`GAvPCamera` (singleton `0x003676F0`, constructor `0x001ADED0`):
+
+- `Input_GPMove` (`0x001AF140`) moves by `x, y`; the movement is kept at `+0x158`. It sets the
+  pointer's input type to 1, or 2 when `bGamePadMouse` (`0x003676F4`) is set.
+- `Input_GPRotate` (`0x001AF240`) and `Input_GPZoom` (`0x001AF480`) work on the minimap's camera
+  pointer unless `+0x238` says otherwise (`MoveCamPointerPos`), or turn the camera (`Gyrate`).
+- `Move(CVector)` (`0x001AF660`) jumps to a place in the world.
+- `bMoveRotationMode` (`0x00368850`) makes a move turn the formation instead.
+
+`GMiniMap` (`0x00367F40`, its menu `0x00367F44`) keeps its cursor at `+0xBC0` and the camera pointer
+at `+0x250`. `GMiniMap::GoToBattleEvent` jumps to the last fight.

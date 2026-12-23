@@ -1,0 +1,13 @@
+/disc/
+/asm/
+/assets/
+/build/
+/linker_scripts/
+/undefined_*_auto.txt
+*.ld
+/.venv/
+__pycache__/
+*.pyc
+/scratch/
+/include/
+/.splache

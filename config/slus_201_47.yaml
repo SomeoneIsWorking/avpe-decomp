@@ -1,0 +1,53 @@
+name: Aliens Versus Predator - Extinction (USA)
+sha1: bab47f7b34fa8192cd53b8baca3efd7c41833aa0
+options:
+  basename: slus_201_47
+  target_path: disc/SLUS_201.47
+  base_path: ..
+  platform: ps2
+  compiler: MWCCPS2
+
+  asm_path: asm/slus_201_47
+  src_path: src/slus_201_47
+  build_path: build/slus_201_47
+  cache_path: build/slus_201_47/splat.cache
+  ld_script_path: build/slus_201_47/slus_201_47.ld
+  undefined_funcs_auto_path: build/slus_201_47/undefined_funcs_auto.txt
+  undefined_syms_auto_path: build/slus_201_47/undefined_syms_auto.txt
+
+  symbol_addrs_path:
+    - config/symbols/slus_201_47.txt
+    - config/symbols/ours.txt
+
+  gp_value: 0x36CB70
+  find_file_boundaries: False
+  string_encoding: ASCII
+  rodata_string_guesser_level: 1
+  data_string_guesser_level: 1
+  subalign: null
+  o_as_suffix: True
+  disasm_unknown: True
+
+# The ELF is one load segment: file offset 0x80 is 0x00100000. The linker put the game and SDK code
+# first, then the VU programs and their DMA chains, the data, the static initialisers of the C++
+# files, and the data those need. Boundaries are the symbol table's own function runs.
+segments:
+  - name: elf_header
+    type: bin
+    start: 0x0
+  - name: main
+    type: code
+    start: 0x80
+    vram: 0x00100000
+    bss_size: 0x77080
+    subsegments:
+      - [0x80, asm, text]            # 0x00100000
+      - [0x1CEB80, databin, vu]      # 0x002CEB00 SpriteMeshDMA, VU1 programs
+      - [0x1D1950, data, data]       # 0x002D18D0 __data_start
+      - [0x21AF00, asm, sinit]       # 0x0031AE80 __sinit_<file>.cpp
+      - [0x22FAF0, data, data2]      # 0x0032FA70 __static_init, vtables, small data
+      - { start: 0x266D80, type: bss, vram: 0x00366D00, name: bss }
+  - name: elf_tables                 # .strtab, .symtab, .relmain, .mwcats
+    type: bin
+    start: 0x266D80
+  - [0x49B16C]

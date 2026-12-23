@@ -1,0 +1,40 @@
+// Names of our own, for addresses the ELF's symbol table does not name: places inside a function
+// (type:label, `<function>_<what happens there>`). A `_ret` label is the instruction a call returns
+// to. Fields of a named object are in fields.txt, which splat does not read: a symbol inside an
+// object would cut the object in two. Checked by tools/constants.py.
+
+GInputDevice_Process_callback = 0x001147CC; // type:label
+GInputDevice_Process_callback_ret = 0x001147D8; // type:label
+GObject_Create_factory = 0x00127EC0; // type:label
+GObject_Create_factory_ret = 0x00127EC8; // type:label
+CProfile_LoadGame_exit = 0x00130168; // type:label
+CProfile_SaveGame_exit = 0x00130374; // type:label
+CMeshWorkspace_GetMatrix_bounds = 0x00136318; // type:label
+CMeshWorkspace_GetMatrix_bounds_ret = 0x00136320; // type:label
+CRender_Display_render = 0x001370A4; // type:label
+CShell_MainLoop_exit = 0x0016F8C8; // type:label
+CShell_ShellLoadLevel_load_ret = 0x0016FA4C; // type:label
+CTbdFile_ReadChunk_callback = 0x00173D90; // type:label
+CTbdFile_ReadChunk_callback_ret = 0x00173D98; // type:label
+CTbdFile_ReadChunk_exit = 0x00173E34; // type:label
+CTbdFile_LoadCore_chunk_read = 0x00173FFC; // type:label
+CTbdFile_LoadCore_chunks_done = 0x00174164; // type:label
+CTbdFile_LoadCore_FixupOffsets_ret = 0x00174178; // type:label
+CTbdFile_LoadCore_FixupExterns_ret = 0x00174180; // type:label
+CTbdFile_LoadCore_SetupPublics_ret = 0x00174188; // type:label
+CTbdFile_LoadCore_FixupHandles_ret = 0x00174190; // type:label
+CTbdFile_LoadCore_InitTypes_ret = 0x00174198; // type:label
+CTbdFile_LoadCore_exit = 0x001741E0; // type:label
+CTbdFile_SetupPublics_exit = 0x00174520; // type:label
+CTbdFile_InitTypes_initializer = 0x0017467C; // type:label
+CTbdFile_InitTypes_initializer_ret = 0x00174684; // type:label
+CRendAPI_EndFrame_vif1_kick = 0x001791AC; // type:label
+readMpeg_loop = 0x00180DC0; // type:label
+readMpeg_flush = 0x00180F40; // type:label
+PS2ProcessVerts_uv_offset_u = 0x001892CC; // type:label
+PS2ProcessVerts_uv_offset_v = 0x001892D4; // type:label
+PS2ProcessVerts_skinned_uv_offset_u = 0x00189588; // type:label
+PS2ProcessVerts_skinned_uv_offset_v = 0x00189590; // type:label
+GAvPPointer_Process_UpdateGrowBox_ret = 0x001B1CC4; // type:label
+GExitMissionGoalsButton_ct_wait_loop = 0x002052C8; // type:label
+GInGameStatMenu_Process_hovered_ret = 0x00281DFC; // type:label
