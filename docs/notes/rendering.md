@@ -15,6 +15,11 @@ matrices from `+0xC0` and `+0x140`.
 `CRendAPI::EndFrame` (`0x00178B00`) ends the frame; the community 60 fps patch flips the branch at
 `0x00179110` in it (not studied).
 
+The world is drawn in windows 0 and 6: `GAvPCamera::SetNewViewport` (`0x001AE240`) gives both the viewport and
+`CMatrix::Perspective(fov, aspect, near, far)` (`0x001801D0`) with the aspect `0x3FAAAAA8` (4:3), near 2 and far 75.
+The front end's camera does the same in its constructor (`GMenuCamera`), as does the Uplink's model display
+(`GOrdering3dDisplay`).
+
 ## Culling rectangle
 
 `CRendBaseMesh::GetScreenBoundingBox` (`0x00135AF0`) projects the box at mesh `+0x1C` with
