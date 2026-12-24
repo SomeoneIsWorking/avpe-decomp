@@ -7,6 +7,14 @@
 
 - `SetGameData` gives it the profile payload: pointer `+0x18`, size `+0x1C` (`0x20`), revision `+0x20`
   (`0x1CD9DEE3`), slots `+0x24` (4). `+0x0C` is the target; -1 makes a load fail.
+- Nothing else holds the number of slots: with `+0x24` at 5, `GameName` lists, `SaveGame` writes and
+  `LoadGame` loads a fifth, `4.SAV` (seen live; put back to 4, the menus never show it).
+- `GameName(profile, n)` builds the list once (flag `+0x05`), and -1 forgets it. The list is `GameList`
+  (`0x003B23A0`: pointers, then their count) of `CProfileDef`: the title at 0, the path at `+0x80`, then the
+  record's fields below. `CreateSave` (`0x0012F7F0`) clears revision and size, and `SaveGame` sets the
+  revision last, so a save that failed is not listed as one.
+- `SaveGame(profile, ?, title, slot, ?)` reads neither its first nor its last argument and returns 0 when it
+  worked. `CShell::LoadGame` only notes the slot (`+0x400`) and asks the main loop (bit 2 of `+0x808`).
 - On the card a profile is a directory `BASLUS-20147<crc>` with a profile record, four slots
   `0.SAV` to `3.SAV` of `0x7E400` bytes each, `List.ico`, `blart.dat` and `icon.sys`.
 
@@ -26,7 +34,7 @@
   time of the PS2's own settings; its one caller is at `0x001FEE80`.
 
 A slot is an outer record of `0x118` bytes (fields from `0x100`: profile CRC, unknown, data revision,
-unknown, payload size, unknown) and a BWJ stream.
+unknown, size of the profile payload, unknown) and a BWJ stream.
 
 **BWJ** is made of little-endian 16-bit words. The first is the mode; the number of shifts that bring
 its top set bit to bit 15 is the split. Then, for each control word, sixteen words from its top bit
