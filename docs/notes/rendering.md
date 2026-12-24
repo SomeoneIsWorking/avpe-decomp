@@ -57,6 +57,10 @@ The stream of a submesh (mesh `+0x4C`, record `+0x10`):
 The vertices are triangle strips. The lowest bit of `u` says that the vertex ends a triangle: two in a row without it
 start a new strip, a single one only leaves a triangle out.
 
+A submesh may have several such streams, its animation frames: `+0x08` is their count (`s16`), `+0x10` points at the table of their
+addresses. `PS2ProcessVerts`' float argument (`$f12`, kept in `$f20`) is the frame; between two of them the vertices are blended by its
+fraction. The mark of a slider in the audio menu is moved this way.
+
 The programs are in `SpriteMeshDMA` (`0x002CEB00`), sent every frame: `UNPACK` of 64 quadwords to
 address 0, `BASE 0x58`, `OFFSET 0x100`, and six `MPG` for micro `0x000` to `0x4FF` and `0x7F0`. Code
 starts at `0x002CEF50`; `_$code_mesh` is micro `0x06F`, `_$comp_verts` `0x180`.
