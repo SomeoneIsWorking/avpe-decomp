@@ -77,6 +77,11 @@ In the pause menu the pointer is the mission's `GAvPPointer`; the front end has 
   (`0x80` bytes) until no profile has the name, and sets it as the menu's own text; `ItemActivated` creates whatever is there,
   or shows "Profile already exists!". `SetText` needs `Redraw` to be seen. `GLoadProfileMenu` and the save menus have code for
   a Delete button, and the front end's data its menus, but no menu on the disc has the button.
+- **Save lists.** `Display__13GLoadGameMenuFb` (`0x001FE710`) serves `GLoadGameMenu` and `GSaveGameMenu`. It asks
+  `GameName` for the save numbered `$s0`, from 0, until there is none, and adds a row for each with the number at
+  `+0x110`; one without a title reads "Empty". `ItemActivated` forgets the list, builds it again, compares the names and
+  loads the row's number. The frame has room for four rows, and `GMenuListBox` (`Scroll`, first row at `+0x25C`)
+  scrolls only when the focus moves past them, so a pointer alone never reaches a fifth.
 - **Pause.** `GPauseHandler` (singleton `0x00367AD4`, vtable `0x00342220`) opens the pause menu: `Input_Pause` (`0x001FC5C0`)
   reads nothing from its input, and does nothing while L1 or L2 is held, the order card is up or the mission is over.
 

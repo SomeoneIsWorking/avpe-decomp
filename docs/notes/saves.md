@@ -8,7 +8,13 @@
 - `SetGameData` gives it the profile payload: pointer `+0x18`, size `+0x1C` (`0x20`), revision `+0x20`
   (`0x1CD9DEE3`), slots `+0x24` (4). `+0x0C` is the target; -1 makes a load fail.
 - Nothing else holds the number of slots: with `+0x24` at 5, `GameName` lists, `SaveGame` writes and
-  `LoadGame` loads a fifth, `4.SAV` (seen live; put back to 4, the menus never show it).
+  `LoadGame` loads a fifth, `4.SAV`, and so on to `7.SAV` (seen live). The menus show as many as the list
+  holds, see [menus](menus.md); put back to 4, no menu shows the others.
+- A title is `"%s\n%s\n%d/%02d/%d %d:%02d:%02d"`: profile, mission, date.
+- `LevelList` (`0x002E9D20`, 30 of 16 bytes) names the missions: `+0x00` the level's file, `+0x08` the short name
+  (`M4`, `A1`, `P2`, and `MT1` for a tutorial), `+0x0C` the target time. `CShell` starts with the file of the level it runs
+  (`M01/background.tbd`); the numbers in the files' names are not the missions'.
+- A loaded save sets `tGameTime__10CGameTimer` (`0x003673A4`) back to its own time.
 - `GameName(profile, n)` builds the list once (flag `+0x05`), and -1 forgets it. The list is `GameList`
   (`0x003B23A0`: pointers, then their count) of `CProfileDef`: the title at 0, the path at `+0x80`, then the
   record's fields below. `CreateSave` (`0x0012F7F0`) clears revision and size, and `SaveGame` sets the
