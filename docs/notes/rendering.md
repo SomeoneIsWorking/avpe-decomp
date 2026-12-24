@@ -14,8 +14,18 @@ matrices from `+0xC0` and `+0x140`.
 `CMatrix::LookAt` holds the 4:3 aspect as `lui v0, 0x3F80` at `0x0017FC74`.
 `CRendAPI::EndFrame` (`0x00178B00`) ends the frame. It asks the time over and over (`0x001790D8` to `0x00179110`) until 0.032, 0.049
 or 0.065 s have passed since the frame's start, the first of them not yet reached, then waits for the drawing (`sceGsSyncPath`) and
-for the next field (`sceGsSyncV`) and swaps the pictures. The community 60 fps patch flips the branch at `0x00179110`: the next field
+for the next field (`sceGsSyncV`) and swaps the pictures. Last it starts the
+texture buffer's transfer (GIF) and the drawing list's (VIF1, `0x001791AC`) and returns while they run: the list, `ViewportData` and what
+the list refers to must stay as they are until then, and nothing in the game checks it before the next `EndFrame`, which writes
+`ViewportData` before it waits. The community 60 fps patch flips the branch at `0x00179110`: the next field
 alone then sets the rate.
+
+A frame's list is made of batches, each a key with its first address and its end (`ClaimOpaqueKey`). The quadword before the end is a
+`cnt` tag with `MSCNT`. `EndLayer` (`0x0017A960`) sorts the keys, writes a `next` tag at each end, and where a batch's picture is not in
+the GS (`TextureIsResident`) it writes a call to `GateTexture` (`0x002D15D0`: `FLUSH`, `FLUSHA`, `MSCNT`, `MSKPATH3` off) over the quadword
+before the end of the batch in front. The ground's batches (`GetDMABucket`, `0x0017C2D0`, 0x630 bytes) unpack with `STCYCL` CL 9, WL 7, and
+their `STCYCL` 1, 1 stands in that same quadword (`+0x62C`): with the gate it is gone, and a model's batch that follows is unpacked with
+gaps, past its buffer into the one that is being kicked. Otherwise only the list's start and the lights' batches set the cycle to 1, 1.
 
 ## Time
 
