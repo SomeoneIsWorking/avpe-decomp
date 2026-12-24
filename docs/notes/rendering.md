@@ -46,6 +46,29 @@ The world is drawn in windows 0 and 6: `GAvPCamera::SetNewViewport` (`0x001AE240
 The front end's camera does the same in its constructor (`GMenuCamera`), as does the Uplink's model display
 (`GOrdering3dDisplay`).
 
+## A mission's frame
+
+From recordings of the drawing in nine missions of all three factions and the main menu. One picture is drawn straight through: colour at
+`FBP` 0 and 0x1180 by turns, 24 bit depth at 0x2300, nothing is done to it afterwards. 120 to 310 draws, 110 to 270 of them the world. No
+texture has smaller levels (`MXL` is 0 everywhere). In order:
+
+| What | How |
+|---|---|
+| Clear | sprites, depth test always; a black quad |
+| Ground and rock | chunks of up to 288 vertices, textures of 128 or 256 pixels, 8 bit with a 32 bit palette, no blending |
+| A second ground layer | the same chunks, blended by the corners' alpha (`0101`) |
+| Blob shadows | 32 x 32 texture, one alpha of 50 at all corners, `ATST` never with `AFAIL` colour only |
+| Plants | alpha test greater than 64 with `AFAIL` colour only: the soft rim gets colour, not depth |
+| Units | one draw for each part, no blending |
+| Mist | 32 x 32 texture, `0101`, alpha up to about 20, colour only |
+| Lava's glow, sparks | added (`0201`), colour only |
+| Panel, letters, pointer | flat: `Q` is 1, no depth test |
+
+- The world has `TME`, `FST` 0 with `Q` = 1/w (0.024 to 0.037 in a mission) and the test greater or equal. Depth is linear in `Q`. The menu's
+  backdrop is in perspective too, but is not tested against the depth.
+- Mist, glow and blob shadows never write depth, so the depth picture holds solid things only at any point of the frame.
+- Light and fog of war are the corners' colours, which VU1 works out, multiplied on the texture. What is hidden is black there.
+
 ## Culling rectangle
 
 `CRendBaseMesh::GetScreenBoundingBox` (`0x00135AF0`) projects the box at mesh `+0x1C` with
