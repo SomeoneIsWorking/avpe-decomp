@@ -36,7 +36,7 @@ descriptors at `0x002E17A8`). The four button handlers ignore their argument.
   bounds overlap the box; a box of 15 pixels or less takes the one nearest its centre. The second
   argument of `SelectChanging` keeps the old selection and toggles a clicked unit. Then
   `GInGameMenu::Refresh` (`0x00279670`) shows the menu that fits.
-- A release within 0.5 s of the last one calls `DoubleClickSelectChanging` (`0x001B2790`): every
+- A release within 0.5 s of the last one (`+0x1CC`, game time) calls `DoubleClickSelectChanging` (`0x001B2790`): every
   unit on screen of the first selected unit's UI class.
 - The selection is the `ZArray<GMarkSelect*,32>` at `+0x1B0`; a mark holds its unit at `+0xA8`.
   `MakeSquad` (`0x001B1F50`) turns it into a squad object.

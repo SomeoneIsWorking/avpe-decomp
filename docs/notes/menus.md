@@ -103,7 +103,9 @@ In the pause menu the pointer is the mission's `GAvPPointer`; the front end has 
   the Synthetic's item, sets up the Atmospheric Processor, fires a Demo Kit, or leaves the Loader.
 - **L2** is `GGroupingButton` (vtable `0x0035B6A0`): `FocusKeyActivate` (`0x00284840`) and
   `HotKeyActivate` (`0x00284820`) set and clear `GInGameMenu+0x291`; while set a group key stores the
-  selection.
+  selection with `GPlayerManager::CreateGroup(group)` (`0x001F6D00`): it replaces the group by the units of
+  the pointer's selection, notes the formation of a squad made of them and plays the sound.
+  `MaintainGroups` (`0x001F6EA0`) takes the dead out of all four.
 - **R2** is `GToggleMenuButton` (vtable `0x0035B3A0`): press (`0x0027D1F0`) sets `GInGameMenu+0x293` and
   switches to the order menu at item `+0x114`, unless the pointer is selecting or L1 is held; release
   (`0x0027D1B0`) goes back. The order menu replaces the unit menu, whose items lose their hotkeys.
