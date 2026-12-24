@@ -58,10 +58,11 @@ texture has smaller levels (`MXL` is 0 everywhere). In order:
 | Ground and rock | chunks of up to 288 vertices, textures of 128 or 256 pixels, 8 bit with a 32 bit palette, no blending |
 | A second ground layer | the same chunks, blended by the corners' alpha (`0101`) |
 | Blob shadows | 32 x 32 texture, one alpha at all corners, 50 and less while the unit cloaks or fades, `ATST` never with `AFAIL` colour only |
+| Marks on the ground | blood, scorch, 32 x 32 or 64 x 64, any strength up to 122, one for each mark; as the shadows they are laid over the ground's own triangles, so their texture coordinates reach past the texture; several may be in one draw. Mist, smoke and flames are squares from corner to corner of theirs |
 | Plants | alpha test greater than 64 with `AFAIL` colour only: the soft rim gets colour, not depth |
 | Units | one draw for each part, no blending |
 | Cloaked units | among the mist, sorted from far to near: parts at alpha 127 and 45 that write depth, then an added (`0201`) skin and a larger, faint one at 64 and 14 |
-| Mist | 32 x 32 texture, `0101`, alpha up to about 20, colour only |
+| Mist | 32 x 32 texture, `0101`, alpha up to about 20, one for each square, colour only |
 | Lava's glow, sparks | added (`0201`), colour only |
 | Panel, letters, pointer | flat: `Q` is 1, no depth test |
 
