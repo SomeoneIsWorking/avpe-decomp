@@ -28,5 +28,11 @@ of a route are the `ZArray` at `+0x300`, of a gathering at `+0x318`, of a patrol
 10.0, to x y z}`. Aliens carry bodies from the first place to the second. Predators take the skulls at one place, and the
 second is `NowhereVector`.
 
-**Buttons in texts.** The font's bytes from `0xA9` are Triangle, Circle, Square, Cross, R1, R2, L1, L2 and the d-pad's four
-directions.
+**Buttons in texts.** `TheFont`'s bytes from `0xA9` to `0xB4` are pictures: Square, Circle, Triangle, Cross, R1, R2, L1, L2, then
+the d-pad with up, down, left or right lit. The other fonts lack most of them; in `TitleFont` `0xAC` is the registered sign.
+
+**The texts on the screen.** `GTutorialGoalAction::Process` gives the string at its `+0x274` to `GScrollingTextManager::Print`,
+which makes a `CRender` with a copy of the text for each new one. The entry keeps the original's address at `+0x7C`, by which
+`Print` knows one that is already shown. `Align` puts the entries under each other: the manager has their
+pointers at `+0x34` and their count at `+0x38`, and entry `n` gets the height `+0x70 = [+0x48] + [+0x54] * (n + the line breaks in the
+originals before it)`.

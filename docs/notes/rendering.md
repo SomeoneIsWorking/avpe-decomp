@@ -89,6 +89,9 @@ instead.
 
 ## Where text is drawn
 
+`CRender::Attach(const char*, ...)` formats a text into a copy of its own, `+0x0C` in the object at the node's `+0x20`.
+`CzFont::Render` lays that copy out anew every frame; at `CzFont_Render_text` `$t6` points at it and no letter has been read.
+
 `CzFont::Render` lays its letters out in framebuffer pixels from an origin. The origin is the vector `$a3`
 points to, multiplied as a row vector by the matrix of the current window (`WorkSpace + 0x8C0 +
 window * 0x210 + 0x140`); `x / w` and `y / w` are framebuffer pixels already, with no window centre to
