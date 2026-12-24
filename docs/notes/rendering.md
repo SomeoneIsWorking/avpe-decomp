@@ -57,9 +57,10 @@ texture has smaller levels (`MXL` is 0 everywhere). In order:
 | Clear | sprites, depth test always; a black quad |
 | Ground and rock | chunks of up to 288 vertices, textures of 128 or 256 pixels, 8 bit with a 32 bit palette, no blending |
 | A second ground layer | the same chunks, blended by the corners' alpha (`0101`) |
-| Blob shadows | 32 x 32 texture, one alpha of 50 at all corners, `ATST` never with `AFAIL` colour only |
+| Blob shadows | 32 x 32 texture, one alpha at all corners, 50 and less while the unit cloaks or fades, `ATST` never with `AFAIL` colour only |
 | Plants | alpha test greater than 64 with `AFAIL` colour only: the soft rim gets colour, not depth |
 | Units | one draw for each part, no blending |
+| Cloaked units | among the mist, sorted from far to near: parts at alpha 127 and 45 that write depth, then an added (`0201`) skin and a larger, faint one at 64 and 14 |
 | Mist | 32 x 32 texture, `0101`, alpha up to about 20, colour only |
 | Lava's glow, sparks | added (`0201`), colour only |
 | Panel, letters, pointer | flat: `Q` is 1, no depth test |
@@ -68,6 +69,10 @@ texture has smaller levels (`MXL` is 0 everywhere). In order:
   backdrop is in perspective too, but is not tested against the depth.
 - Mist, glow and blob shadows never write depth, so the depth picture holds solid things only at any point of the frame.
 - Light and fog of war are the corners' colours, which VU1 works out, multiplied on the texture. What is hidden is black there.
+
+- The mist's sheets float 0.8 to 1.5 above flat ground.
+- The matrix from world to clip space is at `0x003C6760` (row vectors) while a mission runs. The camera looks 38.7 degrees down, its up is +y;
+  as a mission starts its right is +x. The field of view is 21.7 degrees high, near and far are 2 and 75. A marine is about 1.8 high.
 
 ## Culling rectangle
 
