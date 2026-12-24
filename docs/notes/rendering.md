@@ -12,8 +12,18 @@ rows 448 to 480 of such a window are never seen. Centre `+0x1D0`/`+0x1D8`, half 
 matrices from `+0xC0` and `+0x140`.
 
 `CMatrix::LookAt` holds the 4:3 aspect as `lui v0, 0x3F80` at `0x0017FC74`.
-`CRendAPI::EndFrame` (`0x00178B00`) ends the frame; the community 60 fps patch flips the branch at
-`0x00179110` in it (not studied).
+`CRendAPI::EndFrame` (`0x00178B00`) ends the frame. It asks the time over and over (`0x001790D8` to `0x00179110`) until 0.032, 0.049
+or 0.065 s have passed since the frame's start, the first of them not yet reached, then waits for the drawing (`sceGsSyncPath`) and
+for the next field (`sceGsSyncV`) and swaps the pictures. The community 60 fps patch flips the branch at `0x00179110`: the next field
+alone then sets the rate.
+
+## Time
+
+`CGameTimer::Process` takes the console's clock once a frame: `tFrameTime` is what went by, 0 in a pause, `tPauseFrameTime` goes on
+through both, `tGameTime` is the sum. `GObject::EngineProcess` calls each object's `Process` at `0x00128698` and counts down the time an
+object asked to be left alone. `CMover::Process` and `GPathfindingMover::Process` add the time up and run `ProcessTimeslice` once for each
+0.0333292 s, so units move 30 times a second at any frame rate. Rates of fire are `now + interval` and come out in whole frames.
+`GForceDelay`'s `Create` (`0x00206E04`) holds the start back until five seconds are over, `CGameTimer::Stall` waits the same way.
 
 The briefing: `GMissionGoalsScreen`'s constructor (`0x00204E60`) loads `M01\logo.tbd` or another mission's with
 `LoadSplashScreen`, which draws the picture once, as a sprite in window 4 as wide as the frame and black on its right half,
