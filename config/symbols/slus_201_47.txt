@@ -16799,6 +16799,7 @@ GSavePacifyMenu_shown_seconds = 0x00202FA0; // type:label
 GRecoverProfilePacifyMenu_shown_seconds = 0x0020A2E0; // type:label
 GCreateProfilePacifyMenu_shown_seconds = 0x0020A8B4; // type:label
 CShell_ShellLoadLevel_load_ret = 0x0016FA4C; // type:label
+CShell_ShellLoadLevel_exit = 0x0016FAD0; // type:label
 CTbdFile_ReadChunk_callback = 0x00173D90; // type:label
 CTbdFile_ReadChunk_callback_ret = 0x00173D98; // type:label
 CTbdFile_ReadChunk_exit = 0x00173E34; // type:label
