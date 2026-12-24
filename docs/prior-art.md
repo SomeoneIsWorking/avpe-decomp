@@ -13,3 +13,14 @@ Other work on Aliens Versus Predator: Extinction, with its licence, whether it i
 
 Searched 2026-10-13 and 2026-12-23 (GitHub repositories and code, the web, decomp.dev). Not found: any decompilation,
 symbol map or port of the PS2 build.
+
+## The console's own software
+
+What the game needs beside itself is a PS2 BIOS. Open replacements, read 2026-12-24:
+
+| project | kind | licence | what we may take |
+|---|---|---|---|
+| [OpenPS2BIOS](https://github.com/TamaribaEmu/OpenPS2BIOS) 0.8 (read at `828f71e`), Tamariba Devs | a whole replacement ROM, EE and IOP, in C, for emulators | MIT | all of it, with its notice; the port runs on it. Its README says it is not clean-room in the strict sense: public documents, PS2SDK and PCSX2 were consulted and a retail BIOS's behaviour was compared. It also says that no Sony firmware is in it and that no code was copied from PS2SDK or PCSX2. That is its authors' statement; we have not audited it |
+| [PS2SDK](https://github.com/ps2dev/ps2sdk) | open SDK with replacement kernel parts and IOP modules | AFL 2.0, which does not go with the GPL | evidence for service numbers and names |
+| [Play!](https://github.com/jpd002/Play-) | emulator with its own high-level BIOS | BSD 2-clause | possible with its notice; not needed |
+| fps2bios, in old PCSX2 trees | an unfinished replacement ROM | GPL | nothing: unfinished, and where its parts come from is not clear |
