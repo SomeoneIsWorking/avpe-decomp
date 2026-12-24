@@ -46,3 +46,14 @@ resolves.
 `Register` takes a handle, so an object without one (a `GScrollingTextDisplay` in a menu) cannot own
 a callback. A callback may run for a while: menus load files and play sounds, which sleep the thread
 (`SleepThread`, `0x002B3D40`) or spin in `sceSifCheckStatRpc` (`0x002B71A0`) until the IOP answers.
+
+## The mission camera
+
+`GAvPCamera` (singleton `pThe__10GAvPCamera`) looks at `LookAt` (`+0x10C`) from there plus `Offset` (`+0x13C`, z up), a vector
+no mission changes: all of them start from the one record on the disc, (0, 21.395, 26.743), 34.2 away and 51 degrees above the
+ground. The constructor copies it to `+0x14C`, which no function of the camera reads; after a load it holds the saved `Offset`.
+
+`Gyrate` (`0x001AF780`) turns, tilts and zooms by changing `Offset`; with bit 6 of the input device's mode it holds the tilt
+between 0.5 and 1.1 and the distance between 10 and 45. `Input_GPRotate` and `Input_GPPitch` reach it only while `+0x238` is
+set, by `CycleMode`, which an entry of the cheats menu calls; else the right stick is the minimap's. A changed `Offset` is enough: `Move` turns the scroll direction by
+the heading (`GetAngle`), and picking, orders and the view shown on the minimap follow. Seen live at any heading.
