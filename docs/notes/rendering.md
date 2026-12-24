@@ -100,7 +100,7 @@ Four ways lead to the screen, each with its own place for the horizontal scale:
 - Letters and billboards (`ProcessSprites`, `0x001897C0`): a packet with the window at `+0x10`, the transformed origin at
   `+0x2C` (`0, 0, -1, 1` when there is none), the letter's place at `+0x3C` and from `+0x60` a box of int16 sixteenths
   (left, top, right, bottom) in each `0x10` bytes. The packet is complete at `0x00189D64`. VU1 adds
-  `slot[5] - slot[4]`, the window's left edge.
+  `slot[5] - slot[4]`, the window's left edge. More of it is under [Letters](#letters).
 - Shapes placed in pixels (`SFXBegin` with `$a2` = 0): `SFXBuildState` (`0x001849E0`) sends them all through window 7, a
   640 x 480 pixel projection, whatever the current window is; layer 7's meshes use that window too. `SFXEndPrim` (`0x00184DF0`) takes the vertices from
   `WorkSpace + 0x2E6C`, `0x38` bytes each, their number at `WorkSpace + 0x3FEC`. VU1 drops what lies outside the window.
@@ -118,12 +118,57 @@ clear the layer's depth and give it its colour. They are shapes in pixels, so th
 everything drawn after them. `GOrdering3dDisplay` (the Uplink's 3D unit) cuts layer 6, so window 6, down to its panel, with
 a projection of the panel's own shape.
 
+## Letters
+
+`ProcessSprites` takes an array of `SpriteElement`, `0x18` bytes each: `u16` glyph, `u16` flags (`1` the last one, `2` left out),
+`float` x, y and z, scale, a pointer to its colour. At `0x00189D64` `$s2` is the packet, `$s4` its end, `$s5` the element, `$s7` the
+sorting key, whose `+0x0C` is the `CRendTexture` and `+0x10` the depth.
+
+| packet | what |
+|---|---|
+| `+0x10` | window |
+| `+0x14`, `+0x18` | flags, the way it is mixed with what is there |
+| `+0x2C` | origin, four floats |
+| `+0x3C` | the element's x, y, z and scale |
+| `+0x4C` | colour, four floats from 0 to 127 |
+| `+0x60` | quads: the box, then u0, v0, u1, v1 in 1/16 texel with half a texel added, the lowest bit of u0 set while more quads come |
+
+A font's pictures: `font+0x14` is a `SpriteBatch` (`+0x08` its textures, `+0x0C` the glyph table, whose `+0x04` points at a `u16` for each
+glyph, the number of its texture). `CRendTexture+0x04` points at `{block, pixels, colours, kind}`: the picture is `2 << (kind & 7)`
+square, `kind >> 3` is 0 for 32 bits a pixel, 1 for 4 and 2 for 8 with a palette, whose 256 colours are kept in the GS's order
+(`(i & 0xE7) | ((i & 8) << 1) | ((i & 16) >> 1)`). Alpha goes up to 128. Both fonts are 256 x 256 sheets of 8 bits: light ink with soft
+edges, going evenly from one colour at the top to another at the foot, a dark shadow around it, and coloured signs among the letters. A texel
+is a pixel; every text seen has scale 1. A label that is not chosen has alpha 88.9.
+
+## Materials and menu panels
+
+A submesh's `+0x04` points at `{u16, u16 material, pointer to the table}`. A material has `0x5C` bytes: the name's CRC, texture `+0x04`,
+flags `+0x08`, then three floats each for ambient `+0x0C`, emissive `+0x18` (added), diffuse `+0x24` (times the light) and specular
+`+0x30`, alpha `+0x3C`. `PS2ProcessVerts` reads it after `0x001887D0` (`$s4` the submesh). `$s3` there is a chain of materials
+that replace parts of it, from the node's `+0x28`: its flags `0x2` set the emissive colour, `0x4` the diffuse one, `0x10` the alpha,
+`0x20000000` ends the chain.
+
+A menu's panels are flat meshes of one colour in window 7, whose matrix only moves them:
+
+| material | colour | what |
+|---|---|---|
+| `195241D4` | alpha 0.40: `.07 .25 .53`, `.11 .49 .80`, Predators `.64 .11 .11` | ground |
+| `890E24F0` | grey 0.29, alpha 0.40 | ground of what cannot be had |
+| `00BB424C` | alpha 0.95: `.29 .83 .87`, Predators `.85 .48 .21` | the frame's line, about 3 units wide |
+| `C42D73A2` | grey 0.60, alpha 0.95 | the same of what cannot be had |
+| `7CF11D5F` | `.96 .98 1`, alpha 0.50 | around the chosen row of a list |
+| `2AF9F676` | black, alpha 0.90 | behind the Bestiary's text |
+
+The chosen button of a menu is drawn twice at the same place. The edges that belong to a single triangle are the outlines; those of
+a ground are one edge of its line's.
+
 ## Layers and the model display
 
 `CRendAPI+0x80` points at the layers, `0x48` bytes each, their count at `+0x7C`: flags `+0x04` (`0x4` clears the colour,
 `0x8` the depth, `0x10` drawn), place `+0x08` as left, right, top, bottom from 0 to 1, a background colour `+0x20` drawn
 over what the layer already holds, an overlay colour `+0x34`. `BeginLayer` makes the window's viewport from the place each
-frame. A cleared layer takes `colour_931`, 0 to 255, shared by all layers; a quarter of it reaches the picture.
+frame. A cleared layer takes `colour_931`, 0 to 255, shared by all layers; a quarter of it reaches the picture. A part above `0x7F` wraps
+around.
 
 `GOrdering3dDisplay` shows one model in layer 6. Its data give look-at `+0x244`, eye `+0x250`, spin rate `+0x25C`, view box
 `+0x260` in 640 x 480 (left, top, right, bottom); its constructor turns them into the layer's place, camera and projection.
