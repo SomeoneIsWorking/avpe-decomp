@@ -82,6 +82,13 @@ In the pause menu the pointer is the mission's `GAvPPointer`; the front end has 
   `+0x110`; one without a title reads "Empty". `ItemActivated` forgets the list, builds it again, compares the names and
   loads the row's number. The frame has room for four rows, and `GMenuListBox` (`Scroll`, first row at `+0x25C`)
   scrolls only when the focus moves past them, so a pointer alone never reaches a fifth.
+- **Options.** Two `GBaseMenu`s: the main menu's (name `0x486B8D63`; Audio `0x54481038`, Controls `0x4161DC55`, a
+  `GDifficultyControl`) and the pause's (name `0xFEF3D2A9`; Pause Time `0x4AF4225D`, Audio `0x9E89D501`, and Cheats
+  `0x74B496BA`, not shown until the cheat pattern). Items stand 40 apart.
+- **Making an item.** A menu's data is the `CEmbeddedFillData` at `+0x114` of the item that opens it, and its items are the
+  fields named `0xFFFFFFFF`. `GObject::Create(parent, class, fields)` (`0x00127E20`) makes one more from the data of
+  another; the caller then sets its name (`+0x1C`). The class CRC must be sign extended, as `lw` leaves it. The place in the
+  data is at `+0x40`; `SetPos` (virtual `+0x60`) takes the parent's place and adds it. It shows after `Display` (`+0xB4`).
 - **Pause.** `GPauseHandler` (singleton `0x00367AD4`, vtable `0x00342220`) opens the pause menu: `Input_Pause` (`0x001FC5C0`)
   reads nothing from its input, and does nothing while L1 or L2 is held, the order card is up or the mission is over.
 
