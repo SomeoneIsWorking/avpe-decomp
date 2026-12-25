@@ -12,3 +12,8 @@ in `$fp`) reads the pad itself and, for buttons in mask `0x840` once the decoder
 (`+0x08`), calls `videoDecAbort` (`0x00183C20`) on `pVideoDec` (`0x0036741C`). That sets decoder
 `+0xA8`, which the worker takes to 3. The loop then reaches `videoDecFlush` at `0x00180F40` and
 `termAll` (`0x00180BB0`) removes the threads, buffers and stream.
+
+Three threads of one priority play the film: `readMpeg`, the decoder (`videoDecMain`, `0x00183DC0`) and `defMain` (`0x00181030`), which does
+nothing but give its turn away (`RotateThreadReadyQueue`). The finished pictures wait in the buffer that `0x00367424` points to. While it is full
+`decBs0` (`0x00183E30`) gives its turn away too, in the loop at `0x00183E90`; a place gets free only in `handler_endimage` (`0x001817C0`),
+an interrupt after a TV field.

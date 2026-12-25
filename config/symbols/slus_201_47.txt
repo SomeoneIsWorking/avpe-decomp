@@ -16849,3 +16849,4 @@ sceGsSyncPath_gs_path_loop = 0x002AA438; // type:label
 GObject_SavePointer_search = 0x0011D204; // type:label
 GObject_SavePointer_search_done = 0x0011D214; // type:label
 GObject_Save_field_text = 0x0011DBCC; // type:label
+decBs0_wait_for_picture = 0x00183E90; // type:label
