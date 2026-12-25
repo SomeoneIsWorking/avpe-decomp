@@ -21,7 +21,7 @@
 | `+0x1C` | name, CRC |
 | `+0x70` | its `CRender` node |
 | `+0xF0` | resource drawn for it |
-| `+0x10C` | flags; hotkeys are attached only while `flags & 0x2010 == 0x10`, so a greyed item has none; `0x04` shown, `0x10` selectable (decoration can be too), `0x20` focused, `0x40` the choice in force, `0x200` pressed, `0x2000` and `0x4000` greyed |
+| `+0x10C` | flags; hotkeys are attached only while `flags & 0x2010 == 0x10`, so a greyed item has none; `0x04` shown, `0x10` selectable (decoration can be too), `0x20` focused, `0x40` the choice in force, `0x100` its focus is not reported to the parent, `0x200` pressed, `0x2000` and `0x4000` greyed |
 | `+0x08`, `+0x10` | first child, next sibling |
 | `+0x110` | action, CRC; `+0x114` its target |
 | `+0x118` | hotkey, the CRC of an input name |
@@ -85,6 +85,11 @@ In the pause menu the pointer is the mission's `GAvPPointer`; the front end has 
 - **Options.** Two `GBaseMenu`s: the main menu's (name `0x486B8D63`; Audio `0x54481038`, Controls `0x4161DC55`, a
   `GDifficultyControl`) and the pause's (name `0xFEF3D2A9`; Pause Time `0x4AF4225D`, Audio `0x9E89D501`, and Cheats
   `0x74B496BA`, not shown until the cheat pattern). Items stand 40 apart.
+- **Controls** (`GControlOptionsMenu`). Its own label holds what every button does in the layout with the focus: before each text
+  `\a` and three digits, the place across, then `\v` and three, the place down. The pad with its lines is a plain
+  `GMenuItem`; the three layouts are `GControllerControl`, and focusing one changes the label.
+- **States.** A `GMenuMultiStateButton` (`GDifficultyControl`) has its states as children and the one shown at `+0x248`. A state with
+  flag `0x100` does not report its focus, so `GMenu+0x26C` stays with the row before.
 - **Making an item.** A menu's data is the `CEmbeddedFillData` at `+0x114` of the item that opens it, and its items are the
   fields named `0xFFFFFFFF`. `GObject::Create(parent, class, fields)` (`0x00127E20`) makes one more from the data of
   another; the caller then sets its name (`+0x1C`). The class CRC must be sign extended, as `lw` leaves it. The place in the
