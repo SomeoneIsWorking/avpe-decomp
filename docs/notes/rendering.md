@@ -27,6 +27,25 @@ before the end of the batch in front. The ground's batches (`GetDMABucket`, `0x0
 their `STCYCL` 1, 1 stands in that same quadword (`+0x62C`): with the gate it is gone, and a model's batch that follows is unpacked with
 gaps, past its buffer into the one that is being kicked. Otherwise only the list's start and the lights' batches set the cycle to 1, 1.
 
+## Two pictures, and what lies over them
+
+`EndFrame` calls `FRAMEBUFFER_SwapBuffers(index, whole)` before it starts the drawing list. While frame N is drawn, the television
+shows frame N - 1, and N goes into the picture that N - 2 was drawn into.
+
+`whole` is `CRenderer` `+0x58`, not zero. A whole frame begins with a wiped picture. A frame of a single thing (`RenderThisBegin`,
+`RenderThis`, `RenderThisEnd`) does not: it is drawn over what that picture still holds. The loading sign
+(`DrawLoadingIcon__17GMissionGoalsMenu`), the loading screen (`DoRender__14GLoadingScreen`), a missing controller's message and the
+load error menu use it. `Display__17GMissionGoalsMenuFb` draws the briefing three times, so that both pictures hold it before the sign goes
+over them.
+
+Fades are drawn last, over everything:
+
+- `CRendAPI` `+0x40` to `+0x4C`: red, green, blue and strength of the fade over the whole picture, written by `SetFade` and drawn at the
+  end of `EndFrame` when the strength is above 0, as (colour - picture) x strength + picture.
+- A layer (`0x48` each) has a colour drawn before it at `+0x20` to `+0x2C` and one drawn after it at `+0x34` to `+0x40`, strength last.
+  `GSceneFader` uses the one after layer 7, the top one. The bar is black for a moment as a mission starts because of it: its figures
+  are drawn from the first frame on, a counter that is not filled yet as a bare "%d".
+
 ## Time
 
 `CGameTimer::Process` takes the console's clock once a frame: `tFrameTime` is what went by, 0 in a pause, `tPauseFrameTime` goes on
