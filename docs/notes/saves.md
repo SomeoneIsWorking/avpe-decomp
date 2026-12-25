@@ -63,4 +63,22 @@ queue), `GPlayerManager` `0x001F5E40`, `GDropShip` `0x001DF840`, `GFOWSaver` `0x
 `0x0019FFC0`, `GAlienCarrier` `0x001A8850`, `GChestBurster` `0x001DD8E0`, `GHugger` `0x001F1DC0`,
 `GDropPod` `0x0023EF40`, `GAlarm` `0x00248A30`.
 
+What they write, in words:
+
+- `GUnit`: the time of its first animation, by `CRender::DescribeAnimation`. For an animation that is not there the word is
+  whatever the stack held. `GHiveNode` adds `+0xD54`; `GAlienCarrier` the word at `+8` of each of its slots (`+0xDBC`, `0x10`
+  apart, count `+0xD84`); `GChestBurster` puts `+0x1C0` before it, `GDropShip` the state of its brain; `GHugger` adds the handle
+  of what it holds on to (`+0x110`); `GDropPod` adds `+0x1C0`.
+- `GObjectAI`: the count of messages in the ring at `+0x58`, then each one's size and bytes.
+- `GAlarm`: 0 and the three words all alarms share if it is the first alarm, else 1. The flag for that
+  (`bLoadSaveFill__6GAlarm`) is never cleared after a save, so a second save in one session leaves the three words out.
+- `GFOWSaver`: a count of words, then a bit for each place that is out of the fog.
+- `GPlayerManager`: only the player with handle 1: `AvPGameStats`, `0x10` bytes from `+0x3A4`, and four lists of three arrays.
+
+An object gets its identity (`+0x1C`) from `GObject::Save` when it has none, one more than the last (`newlabel_999`, from
+`0x11111111`). A pointer to an object that is written later and has none yet is therefore written as 0 and is lost.
+
+All this was written again from a copy of the memory and compared with the game's own bytes in 29 saves of the three
+campaigns: the same but for the words from the stack.
+
 What the fields mean in the game is not worked out.
