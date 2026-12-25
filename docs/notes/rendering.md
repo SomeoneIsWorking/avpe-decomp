@@ -142,6 +142,13 @@ fading one, which is blended; at `0x001891C0` the light multiplies the material'
 alpha changes the corners and nothing else. VU1 writes 128 times the opacity to the corner, without the fraction and never above 127: 0.95, as
 Marine 1's bushes have, is 121. The routine never uses `sp+0x114` to `sp+0x123`.
 
+Every model is drawn with `PRIM.ABE` on; the way it is mixed is a number in its packet at `+0x18`, worked out at `sp+0x140` and complete at
+`0x00189174`: 0 nothing mixed, 1 by alpha, 2 added; `0x80` says that the corners come as 16 bit numbers. VU1 (micro `0x047`) takes its low
+4 bits as the quadword of a table at its address 0 (`0x002CEB10`, sent with every frame) and writes the low 16 bits of that quadword's `y` to
+`ALPHA`: 0, `0x44`, `0x48`, 0, 6, 0 for 0 to 5. Quadwords 6 to 11 hold GIF tags, whose half there is `0x4000`: `PRE` and 14 bits that say nothing;
+from 12 on it is `ViewportData`. Plants are drawn with 1, stones and bones with 0. The low 3 bits of `+0x14` pick `TEST` from the same table's
+`x`; its `0x10` is set by `EndLayer` where `TEX0` follows at `+0x1C`.
+
 ## Where text is drawn
 
 `CRender::Attach(const char*, ...)` formats a text into a copy of its own, `+0x0C` in the object at the node's `+0x20`.
