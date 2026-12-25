@@ -38,13 +38,24 @@ shows frame N - 1, and N goes into the picture that N - 2 was drawn into.
 load error menu use it. `Display__17GMissionGoalsMenuFb` draws the briefing three times, so that both pictures hold it before the sign goes
 over them.
 
-Fades are drawn last, over everything:
+Colours laid over a picture:
 
 - `CRendAPI` `+0x40` to `+0x4C`: red, green, blue and strength of the fade over the whole picture, written by `SetFade` and drawn at the
-  end of `EndFrame` when the strength is above 0, as (colour - picture) x strength + picture.
-- A layer (`0x48` each) has a colour drawn before it at `+0x20` to `+0x2C` and one drawn after it at `+0x34` to `+0x40`, strength last.
-  `GSceneFader` uses the one after layer 7, the top one. The bar is black for a moment as a mission starts because of it: its figures
-  are drawn from the first frame on, a counter that is not filled yet as a bare "%d".
+  end of `EndFrame`, over everything, when the strength is above 0, as (colour - picture) x strength + picture.
+- A layer (`0x48` each) has the number of its window, and `BeginLayer(layer)` draws both of its colours, strength last: the one at `+0x20`
+  to `+0x2C` over the layers below it, the one at `+0x34` to `+0x40` over those and itself. The layers above are not touched.
+
+| Layer | What is in it | Colours |
+|---|---|---|
+| 0 | the world, "Battle in Progress!" | after: white as a frenzied Predator blows itself up (`GPredatorEnderFadeOut`) |
+| 6 | the model display of a menu | before: black, half |
+| 7 | the mission's figures and map, menus, messages | after: `GSceneFader`. Before: black under the two messages below |
+
+The figures are black for a moment as a mission starts because of `GSceneFader`: they are drawn from the first frame on, a counter that is
+not filled yet as a bare "%d".
+
+A missing controller's message and `GLevelLoadErrorMenu` ("Error Loading Level", made in `MainLoop__6CShell` when
+`LoadGame__8CProfile` fails, as with a save that is cut short) set layer 7's first colour to full black and draw themselves alone, four times.
 
 ## Time
 
