@@ -79,6 +79,23 @@ texture has smaller levels (`MXL` is 0 everywhere). In order:
   `GFOWManager::TintFOW`, kept at `+0x30C` (alpha `+0x318`). At alpha 0 it is not drawn. When its place is first seen the alpha
   rises to 1 in about 0.6 s, so a tall piece is see-through for that long.
 
+## Fog of war
+
+`GFOWManager` (`pThe` at `0x00366DC0`) holds one float for each square of 1 by 1: the values at `+0x48`, row length `+0x3C`, size `+0x40` and
+`+0x44`, the world's corner `+0x34` and `+0x38`. A negative value is a place never seen; any other is the game time at which what is left of
+its light has gone. Three colours: seen now `+0x68`, never seen `+0x78`, seen before `+0x88`; in Marine 1 they are 1, 0 and 0.5.
+
+- `PlotFOW` sets the squares within a unit's sight to the game time and 3.5 s. A ring 1.5 wider becomes "seen before" where nothing was seen yet.
+  `GVisualizationObject::Process` calls it for each unit about every 0.2 s. A square is fully lit until its last 2 s, in which it fades.
+- **Ground:** `RenderMap` (`0x0017AE50`) looks a value up for each corner of a square, so the edge of the light runs through a square.
+- **Objects:** `TintFOW` (`0x0010E920`) gives an object one colour, that of the square its own place lies in. The colour moves there by 2 a second:
+  from black to full light takes half a second.
+- **Plants and other small decor** are kept by `GDecorManager` (`pThe` at `0x00367958`): `Manage` makes a stub of a `GDecor`
+  (place `+0x00`, colour `+0x18`, model `+0x28`, its centre `+0x2C` and radius `+0x38`), `Process` tints those in view. One that comes into view has its
+  colour at once. A model may be a group of bushes up to 4 from its place. All of it stays black until that place is
+  seen, also the bushes that stand on lit ground: Marine 1's start has such a group at (188.8, 14.4), top right in the first picture.
+- A save has one bit for each square, whether it was seen (`GFOWSaver::SaveEx`).
+
 ## Culling rectangle
 
 `CRendBaseMesh::GetScreenBoundingBox` (`0x00135AF0`) projects the box at mesh `+0x1C` with
