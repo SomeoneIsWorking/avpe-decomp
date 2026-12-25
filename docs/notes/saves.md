@@ -21,6 +21,8 @@
   revision last, so a save that failed is not listed as one.
 - `SaveGame(profile, ?, title, slot, ?)` reads neither its first nor its last argument and returns 0 when it
   worked. `CShell::LoadGame` only notes the slot (`+0x400`) and asks the main loop (bit 2 of `+0x808`).
+- `SaveGame` writes two files, each opened anew, written and closed before the next: the profile's record (`SaveProfile`,
+  `0x0012FCE0`), then the slot. It opens nothing for reading and lists nothing in between.
 - On the card a profile is a directory `BASLUS-20147<crc>` with a profile record, four slots
   `0.SAV` to `3.SAV` of `0x7E400` bytes each, `List.ico`, `blart.dat` and `icon.sys`.
 
