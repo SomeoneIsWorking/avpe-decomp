@@ -137,6 +137,11 @@ The slot is `ViewportData` (`0x002CEBD0`, `0x60` per window), written by `EndFra
 everything is drawn 8 pixels above its culling rectangle. Window 2's slot carries the scissor table
 instead.
 
+`PS2ProcessVerts` takes the model's light as a pointer to a `CVector4` (`$a2`, kept in `$s2`). At `0x00188F04` an alpha below 1 makes the model a
+fading one, which is blended; at `0x001891C0` the light multiplies the material's colours and its opacity (`+0x3C`), so between the two an
+alpha changes the corners and nothing else. VU1 writes 128 times the opacity to the corner, without the fraction and never above 127: 0.95, as
+Marine 1's bushes have, is 121. The routine never uses `sp+0x114` to `sp+0x123`.
+
 ## Where text is drawn
 
 `CRender::Attach(const char*, ...)` formats a text into a copy of its own, `+0x0C` in the object at the node's `+0x20`.
