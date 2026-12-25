@@ -119,6 +119,9 @@ In the pause menu the pointer is the mission's `GAvPPointer`; the front end has 
   `ItemActivated` (`0x0027B3B0`) only collects: it adds a point under the pointer to a list in `GInGameMenu`
   (`+0x300` waypoints, `+0x318` gather, `+0x330` patrol) and sets the card's `+0x298` to `0x4`, `0x2` or
   `0x8`. The card's destructor (`0x0027B000`) sends the order, so nothing moves until R2 is released.
+- **What a unit can do.** `GUnit+0x3C` is its mover (`GUnitMover`: walking speed `+0x9C`, running `+0xA4`); it is 0 for
+  `GEgg`, `GSentryGun`, `GHiveNode`, `GEggSack` and a set-up `GAtmosProcessor`. `GUnit+0x4FC` is its weapon, read by `CanAttack`;
+  it is 0 for the hive node, the egg sack and the processor. `GEgg::OnFilterMessage` (`0x001EBD00`) refuses the move order `0x60032`.
 - **Context order.** The unit menus (`GMarineUI`, `GAlienUI`, `GPredatorUI`) hold one context item per kind of
   order, array at `+0x280`, count `+0x28C`. `GAvPPointer::Process` puts the index for what is under the pointer
   at pointer `+0x1BC` (2 is move, 6 no order) from the units' virtual `GetDwimIndex`; `GAvPMenu::Process`

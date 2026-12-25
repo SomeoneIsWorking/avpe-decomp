@@ -75,6 +75,10 @@ texture has smaller levels (`MXL` is 0 everywhere). In order:
 - The matrix from world to clip space is at `0x003C6760` (row vectors) while a mission runs. The camera looks 38.7 degrees down, its up is +y;
   as a mission starts its right is +x. The field of view is 21.7 degrees high, near and far are 2 and 75. A marine is about 1.8 high.
 
+- Scenery (`GDecor`, `Process` `0x001E8DE0`, `GDecorManager::Process` `0x001E86E0`) takes a colour with alpha from
+  `GFOWManager::TintFOW`, kept at `+0x30C` (alpha `+0x318`). At alpha 0 it is not drawn. When its place is first seen the alpha
+  rises to 1 in about 0.6 s, so a tall piece is see-through for that long.
+
 ## Culling rectangle
 
 `CRendBaseMesh::GetScreenBoundingBox` (`0x00135AF0`) projects the box at mesh `+0x1C` with
