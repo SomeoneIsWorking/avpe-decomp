@@ -102,8 +102,9 @@ texture has smaller levels (`MXL` is 0 everywhere). In order:
 - Light and fog of war are the corners' colours, which VU1 works out, multiplied on the texture. What is hidden is black there.
 
 - The mist's sheets float 0.8 to 1.5 above flat ground.
-- The matrix from world to clip space is at `0x003C6760` (row vectors) while a mission runs. The camera looks 38.7 degrees down, its up is +y;
-  as a mission starts its right is +x. The field of view is 21.7 degrees high, near and far are 2 and 75. A marine is about 1.8 high.
+- The matrix from world to clip space is at `0x003C6760` (row vectors) while a mission runs. The world's up is +z, and clip space's
+  +y is down the picture. The camera looks 51.3 degrees down and is never rolled; as a mission starts its right is +x and it looks along -y.
+  Turned, only the rows of x and y change: that of z stays (0, -3.254, -0.824, -0.781) at any turn. The field of view is 21.7 degrees high, near and far are 2 and 75. A marine is about 1.8 high.
 
 - Scenery (`GDecor`, `Process` `0x001E8DE0`, `GDecorManager::Process` `0x001E86E0`) takes a colour with alpha from
   `GFOWManager::TintFOW`, kept at `+0x30C` (alpha `+0x318`). At alpha 0 it is not drawn. When its place is first seen the alpha
